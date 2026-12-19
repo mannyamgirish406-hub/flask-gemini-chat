@@ -13,7 +13,7 @@ client = OpenAI(
     api_key=api_key,
 )
 
-MODEL_ID = (os.environ.get("GROQ_MODEL_ID") or "llama-3.1-8b-instant").strip()
+MODEL_ID = (os.environ.get("GROQ_MODEL_ID") or "openai/gpt-oss-20b").strip()
 
 @app.route("/")
 def home():
