@@ -1,14 +1,19 @@
 import os
 from flask import Flask, render_template, request, jsonify
-from google import genai
+from openai import OpenAI
 
 app = Flask(__name__)
 
-api_key = (os.environ.get("GEMINI_API_KEY") or "").strip().strip('"').strip("'")
+api_key = (os.environ.get("GROQ_API_KEY") or "").strip().strip('"').strip("'")
 if not api_key:
-    raise RuntimeError("GEMINI_API_KEY is missing or empty.")
+    raise RuntimeError("GROQ_API_KEY is missing or empty.")
 
-client = genai.Client(api_key=api_key)
+client = OpenAI(
+    base_url="https://api.groq.com/openai/v1",
+    api_key=api_key,
+)
+
+MODEL_ID = (os.environ.get("GROQ_MODEL_ID") or "llama-3.1-8b-instant").strip()
 
 @app.route("/")
 def home():
@@ -16,16 +21,17 @@ def home():
 
 @app.route("/chat", methods=["POST"])
 def chat():
-    user_message = request.json.get("message", "").strip()
+    user_message = (request.json or {}).get("message", "").strip()
     if not user_message:
         return jsonify({"response": "Please type a message."}), 400
 
     try:
-        response = client.models.generate_content(
-            model="gemini-3.5-flash-lite",
-            contents=user_message,
+        completion = client.chat.completions.create(
+            model=MODEL_ID,
+            messages=[{"role": "user", "content": user_message}],
         )
-        return jsonify({"response": response.text})
+        reply = completion.choices[0].message.content or ""
+        return jsonify({"response": reply})
     except Exception as e:
         return jsonify({"response": f"Error: {str(e)}"}), 500
 
