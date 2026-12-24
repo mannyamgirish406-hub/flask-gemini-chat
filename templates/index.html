@@ -6,259 +6,399 @@
   <title>Nitro.Ai</title>
   <style>
     :root {
-      --bg: #0f1117;
-      --panel: #171a24;
-      --panel-2: #1f2433;
-      --text: #eef1f7;
-      --muted: #9aa4b8;
-      --accent: #4f8cff;
-      --border: rgba(255, 255, 255, 0.09);
+      --bg: #131314;
+      --sidebar: #1e1f20;
+      --surface: #1e1f20;
+      --surface-hover: #282a2c;
+      --pill: #282a2c;
+      --text: #e3e3e3;
+      --muted: #9aa0a6;
+      --accent: #6c9eff;
+      --send-bg: #5b8def;
+      --border: rgba(255, 255, 255, 0.08);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
       height: 100vh;
       display: flex;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 268px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
       flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 12px;
+      flex-shrink: 0;
+    }
+    .sidebar-top {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+      flex: 1;
+    }
+    .new-chat-btn {
+      width: fit-content;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #252628;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .new-chat-btn:hover { background: var(--surface-hover); }
+    .thread-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .thread-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .thread-btn:hover { background: var(--surface-hover); color: var(--text); }
+    .thread-btn.active { background: #2c2e30; color: var(--text); font-weight: 500; }
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .sidebar-footer strong { color: var(--text); font-weight: 600; }
+
+    /* Main column */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--bg);
     }
     .topbar {
-      height: 58px;
-      padding: 0 16px;
-      border-bottom: 1px solid var(--border);
+      height: 60px;
+      padding: 0 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: var(--panel);
+      gap: 12px;
     }
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 700;
-      font-size: 1.05rem;
+      font-size: 1.12rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
     }
     .brand img {
-      height: 28px;
+      height: 26px;
       width: auto;
       object-fit: contain;
     }
-    .controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    select, button {
-      background: var(--panel-2);
-      color: var(--text);
+    .model-pill {
+      background: var(--pill);
+      color: var(--muted);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 11px;
-      font-size: 0.9rem;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.82rem;
       cursor: pointer;
+      outline: none;
     }
-    button.primary {
-      background: var(--accent);
-      border-color: transparent;
-      color: #fff;
-      font-weight: 600;
-    }
-    .layout {
+    .model-pill:hover { color: var(--text); }
+
+    /* Scrollable chat canvas */
+    .canvas {
       flex: 1;
-      display: grid;
-      grid-template-columns: 260px 1fr;
-      min-height: 0;
-    }
-    .sidebar {
-      border-right: 1px solid var(--border);
-      background: var(--panel);
-      padding: 12px;
+      overflow-y: auto;
+      padding: 16px 24px 28px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      overflow-y: auto;
     }
-    .thread-item {
-      padding: 10px;
-      border-radius: 8px;
-      background: transparent;
-      border: 1px solid transparent;
+    .hero {
+      width: 100%;
+      max-width: 820px;
+      margin: auto;
+      padding: 24px 0 36px;
+    }
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: clamp(2.2rem, 4vw, 3.1rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      background: linear-gradient(90deg, #5d93ff 0%, #8ab4f8 45%, #a8c7fa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      margin: 0 0 28px;
+      font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+      font-weight: 400;
+      color: #8e918f;
+    }
+    .prompts {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .prompt-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
       text-align: left;
       color: var(--text);
       font-size: 0.88rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .thread-item.active {
-      background: var(--panel-2);
-      border-color: var(--border);
-    }
-    .chat-area {
+      line-height: 1.4;
+      cursor: pointer;
+      min-height: 108px;
       display: flex;
-      flex-direction: column;
-      min-height: 0;
+      align-items: flex-start;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
+    .prompt-card:hover {
+      background: var(--surface-hover);
+      border-color: rgba(138, 180, 248, 0.35);
+    }
+
+    /* Messages */
     .messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 24px;
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 18px;
     }
     .msg {
       display: flex;
       gap: 12px;
-      max-width: 860px;
-      width: 100%;
-      margin: 0 auto;
+      align-items: flex-start;
     }
     .avatar {
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      background: var(--panel-2);
+      background: var(--pill);
       border: 1px solid var(--border);
       display: grid;
       place-items: center;
       flex-shrink: 0;
+      font-size: 0.78rem;
+      font-weight: 600;
       overflow: hidden;
-      font-size: 0.8rem;
-      font-weight: 700;
     }
     .avatar img {
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 20px;
       object-fit: contain;
     }
     .bubble {
       flex: 1;
-      background: var(--panel);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 15px;
-      line-height: 1.55;
+      border-radius: 16px;
+      padding: 13px 16px;
+      line-height: 1.6;
       white-space: pre-wrap;
-    }
-    .msg.user .bubble {
-      background: var(--panel-2);
-    }
-    .attachments {
-      margin-top: 8px;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-    .composer {
-      border-top: 1px solid var(--border);
-      background: var(--panel);
-      padding: 14px 20px;
-    }
-    .composer-inner {
-      max-width: 860px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .input-row {
-      display: flex;
-      gap: 10px;
-      align-items: flex-end;
-    }
-    textarea {
-      flex: 1;
-      resize: none;
-      min-height: 46px;
-      max-height: 180px;
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 13px;
-      font-family: inherit;
       font-size: 0.95rem;
     }
-    .meta-row {
+    .msg.user .bubble {
+      background: #282a2c;
+    }
+    .file-tags {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Composer */
+    .composer-wrap {
+      padding: 0 24px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .composer {
+      width: 100%;
+      max-width: 820px;
+      background: var(--pill);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 8px 10px 8px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .composer:focus-within {
+      border-color: rgba(138, 180, 248, 0.45);
+    }
+    .attach-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .attach-btn:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+    textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.98rem;
+      resize: none;
+      max-height: 150px;
+      line-height: 1.45;
+      padding: 6px 0;
+    }
+    .send-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      background: var(--send-bg);
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .send-btn:hover { filter: brightness(1.08); }
+    .sub-meta {
+      width: 100%;
+      max-width: 820px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.82rem;
+      font-size: 0.76rem;
       color: var(--muted);
+      padding: 0 8px;
     }
-    @media (max-width: 780px) {
-      .layout { grid-template-columns: 1fr; }
+
+    @media (max-width: 900px) {
+      .prompts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
       .sidebar { display: none; }
+      .prompts { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <img src="/nitro-logo.png" alt="Nitro.Ai logo" />
-      <span>Nitro.Ai</span>
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <button id="newChatBtn" class="new-chat-btn" type="button">+ New chat</button>
+      <div id="threadList" class="thread-list"></div>
     </div>
-    <div class="controls">
-      <select id="modelSelect" aria-label="Model">
-        <option value="gpt-oss-120b">gpt-oss-120b</option>
-        <option value="qwen/qwen3.8-27b">qwen/qwen3.8-27b</option>
-        <option value="whisper-large-v3-turbo">whisper-large-v3-turbo</option>
+    <div class="sidebar-footer">
+      Built with <strong>Python • Flask • Groq API</strong><br />
+      Deployed on Render
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="brand">
+        <img src="/nitro-logo.png" alt="Nitro.Ai" onerror="this.style.display='none'" />
+        <span>Nitro.Ai</span>
+      </div>
+      <select id="modelSelect" class="model-pill" aria-label="Select model">
+        <option value="gpt-oss-120b">openai/gpt-oss-120b • Groq</option>
+        <option value="qwen/qwen3.8-27b">qwen/qwen3.8-27b • Groq</option>
+        <option value="whisper-large-v3-turbo">whisper-large-v3-turbo • Groq</option>
       </select>
-      <button id="newChatBtn" class="primary" type="button">New chat</button>
-    </div>
-  </header>
+    </header>
 
-  <div class="layout">
-    <aside class="sidebar">
-      <button id="sidebarNewBtn" type="button">+ New Thread</button>
-      <div id="threadList" style="display:flex;flex-direction:column;gap:6px;"></div>
-    </aside>
-
-    <main class="chat-area">
-      <div id="messages" class="messages"></div>
-
-      <form id="chatForm" class="composer">
-        <div class="composer-inner">
-          <div class="input-row">
-            <input id="fileInput" type="file" multiple accept="image/*,video/*,audio/*,.pdf,.txt,.md,.csv,.json" hidden />
-            <button id="attachBtn" type="button" title="Attach files">Attach</button>
-            <textarea id="promptInput" placeholder="Message Nitro.Ai..."></textarea>
-            <button id="sendBtn" class="primary" type="submit">Send</button>
-          </div>
-          <div class="meta-row">
-            <span id="fileSummary">No files attached</span>
-            <span id="threadBadge"></span>
-          </div>
+    <main id="canvas" class="canvas">
+      <section id="hero" class="hero">
+        <h1>Hello, Girish</h1>
+        <p>How can I help you today?</p>
+        <div class="prompts">
+          <button class="prompt-card" type="button" data-prompt="Explain RAG in simple terms">Explain RAG in simple terms</button>
+          <button class="prompt-card" type="button" data-prompt="Write a Python Flask REST API">Write a Python Flask REST API</button>
+          <button class="prompt-card" type="button" data-prompt="5 Gen AI interview questions">5 Gen AI interview questions</button>
+          <button class="prompt-card" type="button" data-prompt="How API keys stay secure">How API keys stay secure</button>
         </div>
-      </form>
+      </section>
+      <div id="messages" class="messages"></div>
     </main>
+
+    <div class="composer-wrap">
+      <form id="chatForm" class="composer">
+        <input id="fileInput" type="file" multiple accept="image/*,video/*,audio/*,.pdf,.txt,.md,.csv,.json" hidden />
+        <button id="attachBtn" class="attach-btn" type="button" title="Attach files">+</button>
+        <textarea id="promptInput" rows="1" placeholder="Ask anything..."></textarea>
+        <button id="sendBtn" class="send-btn" type="submit" title="Send">➤</button>
+      </form>
+      <div class="sub-meta">
+        <span id="fileStatus">AI responses may contain mistakes. Verify important information.</span>
+        <span id="threadIdLabel"></span>
+      </div>
+    </div>
   </div>
 
   <script>
     const STORAGE_KEY = "nitro_ai_threads_v1";
     const ACTIVE_KEY = "nitro_ai_active_thread_v1";
 
+    const heroEl = document.getElementById("hero");
     const messagesEl = document.getElementById("messages");
+    const canvasEl = document.getElementById("canvas");
     const threadListEl = document.getElementById("threadList");
-    const threadBadgeEl = document.getElementById("threadBadge");
+    const threadIdLabelEl = document.getElementById("threadIdLabel");
     const fileInputEl = document.getElementById("fileInput");
-    const fileSummaryEl = document.getElementById("fileSummary");
+    const fileStatusEl = document.getElementById("fileStatus");
     const promptInputEl = document.getElementById("promptInput");
     const modelSelectEl = document.getElementById("modelSelect");
     const chatFormEl = document.getElementById("chatForm");
+
+    const defaultMetaText = "AI responses may contain mistakes. Verify important information.";
 
     function makeUuid() {
       return crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(16).slice(2);
     }
 
     function loadThreads() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-      } catch {
-        return {};
-      }
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+      catch { return {}; }
     }
 
     function saveThreads(threads) {
@@ -267,7 +407,6 @@
 
     let threads = loadThreads();
     let activeId = localStorage.getItem(ACTIVE_KEY);
-
     if (!activeId || !threads[activeId]) {
       activeId = makeUuid();
       threads[activeId] = { id: activeId, title: "New chat", messages: [] };
@@ -286,11 +425,10 @@
 
     function renderThreads() {
       threadListEl.innerHTML = "";
-      const list = Object.values(threads).reverse();
-      for (const t of list) {
+      for (const t of Object.values(threads).reverse()) {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "thread-item" + (t.id === activeId ? " active" : "");
+        btn.className = "thread-btn" + (t.id === activeId ? " active" : "");
         btn.textContent = t.title || "New chat";
         btn.onclick = () => {
           activeId = t.id;
@@ -299,22 +437,15 @@
         };
         threadListEl.appendChild(btn);
       }
-      threadBadgeEl.textContent = `Thread: ${activeId.slice(0, 8)}`;
+      threadIdLabelEl.textContent = activeId.slice(0, 8);
     }
 
     function renderMessages() {
-      messagesEl.innerHTML = "";
       const current = threads[activeId];
-      if (!current || current.messages.length === 0) {
-        const empty = document.createElement("div");
-        empty.className = "msg";
-        empty.innerHTML = `
-          <div class="avatar"><img src="/nitro-bolt.png" alt="Nitro bolt" /></div>
-          <div class="bubble">Nitro.Ai is ready. Ask a question or attach an image, file, audio clip, or video.</div>
-        `;
-        messagesEl.appendChild(empty);
-        return;
-      }
+      const hasMessages = current && current.messages.length > 0;
+      heroEl.style.display = hasMessages ? "none" : "block";
+      messagesEl.innerHTML = "";
+      if (!hasMessages) return;
 
       for (const m of current.messages) {
         const row = document.createElement("div");
@@ -323,9 +454,9 @@
         const avatar = document.createElement("div");
         avatar.className = "avatar";
         if (m.role === "assistant") {
-          avatar.innerHTML = `<img src="/nitro-bolt.png" alt="Nitro bolt" />`;
+          avatar.innerHTML = `<img src="/nitro-bolt.png" alt="Nitro" onerror="this.parentElement.textContent='⚡'" />`;
         } else {
-          avatar.textContent = "You";
+          avatar.textContent = "MG";
         }
 
         const bubble = document.createElement("div");
@@ -333,17 +464,17 @@
         bubble.textContent = m.content;
 
         if (m.files && m.files.length) {
-          const att = document.createElement("div");
-          att.className = "attachments";
-          att.textContent = "Attached: " + m.files.join(", ");
-          bubble.appendChild(att);
+          const tags = document.createElement("div");
+          tags.className = "file-tags";
+          tags.textContent = "Files: " + m.files.join(", ");
+          bubble.appendChild(tags);
         }
 
         row.appendChild(avatar);
         row.appendChild(bubble);
         messagesEl.appendChild(row);
       }
-      messagesEl.scrollTop = messagesEl.scrollHeight;
+      canvasEl.scrollTop = canvasEl.scrollHeight;
     }
 
     function renderAll() {
@@ -352,13 +483,31 @@
     }
 
     document.getElementById("newChatBtn").onclick = createThread;
-    document.getElementById("sidebarNewBtn").onclick = createThread;
     document.getElementById("attachBtn").onclick = () => fileInputEl.click();
+
+    document.querySelectorAll(".prompt-card").forEach((card) => {
+      card.onclick = () => {
+        promptInputEl.value = card.dataset.prompt || "";
+        chatFormEl.requestSubmit();
+      };
+    });
 
     fileInputEl.onchange = () => {
       const names = Array.from(fileInputEl.files || []).map((f) => f.name);
-      fileSummaryEl.textContent = names.length ? `${names.length} file(s): ${names.join(", ")}` : "No files attached";
+      fileStatusEl.textContent = names.length ? `Attached: ${names.join(", ")}` : defaultMetaText;
     };
+
+    promptInputEl.addEventListener("input", () => {
+      promptInputEl.style.height = "auto";
+      promptInputEl.style.height = Math.min(promptInputEl.scrollHeight, 150) + "px";
+    });
+
+    promptInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        chatFormEl.requestSubmit();
+      }
+    });
 
     chatFormEl.onsubmit = async (e) => {
       e.preventDefault();
@@ -370,21 +519,20 @@
       const fileNames = files.map((f) => f.name);
       current.messages.push({ role: "user", content: prompt || "(uploaded files)", files: fileNames });
       if (current.title === "New chat" && prompt) {
-        current.title = prompt.slice(0, 36);
+        current.title = prompt.slice(0, 34);
       }
       saveThreads(threads);
       renderAll();
 
       promptInputEl.value = "";
-      fileSummaryEl.textContent = "No files attached";
+      promptInputEl.style.height = "auto";
+      fileStatusEl.textContent = defaultMetaText;
 
       const formData = new FormData();
       formData.append("thread_id", activeId);
       formData.append("message", prompt);
       formData.append("model", modelSelectEl.value);
-      for (const f of files) {
-        formData.append("files", f);
-      }
+      for (const f of files) formData.append("files", f);
       fileInputEl.value = "";
 
       const pending = { role: "assistant", content: "Thinking..." };
@@ -394,7 +542,9 @@
       try {
         const res = await fetch("/api/chat", { method: "POST", body: formData });
         const data = await res.json();
-        pending.content = res.ok ? (data.reply || data.response || "No response returned.") : (data.error || "Request failed.");
+        pending.content = res.ok
+          ? (data.reply || data.response || "No response returned.")
+          : (data.error || "Request failed.");
       } catch (err) {
         pending.content = "Network error: " + err.message;
       }
@@ -402,13 +552,6 @@
       saveThreads(threads);
       renderMessages();
     };
-
-    promptInputEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        chatFormEl.requestSubmit();
-      }
-    });
 
     renderAll();
   </script>
