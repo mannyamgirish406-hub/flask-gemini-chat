@@ -4,556 +4,417 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nitro.Ai</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <style>
     :root {
       --bg: #131314;
       --sidebar: #1e1f20;
       --surface: #1e1f20;
-      --surface-hover: #282a2c;
-      --pill: #282a2c;
+      --surface-hover: #2c2d30;
+      --border: #333537;
       --text: #e3e3e3;
       --muted: #9aa0a6;
-      --accent: #6c9eff;
-      --send-bg: #5b8def;
-      --border: rgba(255, 255, 255, 0.08);
+      --accent: #8ab4f8;
+      --user-bubble: #282a2c;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      height: 100vh;
-      display: flex;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      height: 100vh;
+      display: flex;
       overflow: hidden;
     }
-
-    /* Sidebar */
     .sidebar {
-      width: 268px;
+      width: 260px;
       background: var(--sidebar);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
       border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 14px 12px;
-      flex-shrink: 0;
-    }
-    .sidebar-top {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      min-height: 0;
-      flex: 1;
     }
     .new-chat-btn {
-      width: fit-content;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 16px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #252628;
+      background: #282a2c;
       color: var(--text);
-      font-size: 0.9rem;
-      font-weight: 500;
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      border-radius: 24px;
+      font-size: 14px;
       cursor: pointer;
-    }
-    .new-chat-btn:hover { background: var(--surface-hover); }
-    .thread-list {
       display: flex;
-      flex-direction: column;
-      gap: 4px;
-      overflow-y: auto;
-      padding-right: 2px;
+      align-items: center;
+      gap: 10px;
     }
-    .thread-btn {
-      width: 100%;
-      text-align: left;
-      background: transparent;
-      border: none;
-      border-radius: 10px;
-      padding: 9px 12px;
-      color: var(--muted);
-      font-size: 0.86rem;
-      cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .thread-btn:hover { background: var(--surface-hover); color: var(--text); }
-    .thread-btn.active { background: #2c2e30; color: var(--text); font-weight: 500; }
+    .new-chat-btn:hover { background: #333537; }
     .sidebar-footer {
-      border-top: 1px solid var(--border);
-      padding-top: 12px;
-      font-size: 0.78rem;
+      margin-top: auto;
+      font-size: 12px;
       color: var(--muted);
-      line-height: 1.45;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      line-height: 1.5;
     }
-    .sidebar-footer strong { color: var(--text); font-weight: 600; }
-
-    /* Main column */
     .main {
       flex: 1;
       display: flex;
       flex-direction: column;
-      min-width: 0;
-      background: var(--bg);
+      height: 100vh;
+      position: relative;
     }
     .topbar {
-      height: 60px;
-      padding: 0 24px;
+      padding: 14px 24px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 12px;
-    }
-    .brand {
-      display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 1.12rem;
+      font-size: 18px;
       font-weight: 600;
-      letter-spacing: -0.01em;
     }
-    .brand img {
-      height: 26px;
-      width: auto;
-      object-fit: contain;
-    }
-    .model-pill {
-      background: var(--pill);
+    .model-badge {
+      font-size: 12px;
       color: var(--muted);
+      background: var(--surface);
+      padding: 6px 12px;
+      border-radius: 16px;
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 0.82rem;
-      cursor: pointer;
-      outline: none;
     }
-    .model-pill:hover { color: var(--text); }
-
-    /* Scrollable chat canvas */
-    .canvas {
+    .chat-container {
       flex: 1;
       overflow-y: auto;
-      padding: 16px 24px 28px;
+      padding: 20px 16px 170px;
       display: flex;
       flex-direction: column;
+      align-items: center;
     }
-    .hero {
+    .chat-inner {
       width: 100%;
-      max-width: 820px;
-      margin: auto;
-      padding: 24px 0 36px;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
     }
-    .hero h1 {
-      margin: 0 0 6px;
-      font-size: clamp(2.2rem, 4vw, 3.1rem);
+    .welcome { margin-top: 9vh; }
+    .welcome h1 {
+      font-size: 44px;
       font-weight: 600;
-      letter-spacing: -0.03em;
-      background: linear-gradient(90deg, #5d93ff 0%, #8ab4f8 45%, #a8c7fa 100%);
+      background: linear-gradient(90deg, #4285f4, #9b72cb, #d96570);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
     }
-    .hero p {
-      margin: 0 0 28px;
-      font-size: clamp(1.35rem, 2.3vw, 1.85rem);
-      font-weight: 400;
-      color: #8e918f;
-    }
-    .prompts {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-    }
-    .prompt-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      text-align: left;
-      color: var(--text);
-      font-size: 0.88rem;
-      line-height: 1.4;
-      cursor: pointer;
-      min-height: 108px;
-      display: flex;
-      align-items: flex-start;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-    .prompt-card:hover {
-      background: var(--surface-hover);
-      border-color: rgba(138, 180, 248, 0.35);
-    }
-
-    /* Messages */
-    .messages {
-      width: 100%;
-      max-width: 820px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-    .msg {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
+    .welcome p { font-size: 21px; color: var(--muted); margin-bottom: 24px; }
+    .msg { display: flex; gap: 14px; line-height: 1.65; font-size: 15px; }
+    .msg.user { justify-content: flex-end; }
+    .msg.user .bubble {
+      background: var(--user-bubble);
+      padding: 12px 18px;
+      border-radius: 20px;
+      max-width: 80%;
+      white-space: pre-wrap;
     }
     .avatar {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
-      background: var(--pill);
-      border: 1px solid var(--border);
-      display: grid;
-      place-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
-      font-size: 0.78rem;
-      font-weight: 600;
-      overflow: hidden;
+      background: linear-gradient(135deg, #4285f4, #d96570);
+      font-weight: bold;
+      font-size: 14px;
     }
-    .avatar img {
-      width: 20px;
-      height: 20px;
-      object-fit: contain;
-    }
-    .bubble {
-      flex: 1;
-      background: var(--surface);
+    .msg.ai .bubble { flex: 1; overflow-x: auto; }
+    .bubble pre {
+      background: #0d1117;
+      padding: 12px;
+      border-radius: 10px;
+      overflow-x: auto;
+      margin: 10px 0;
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 13px 16px;
-      line-height: 1.6;
-      white-space: pre-wrap;
-      font-size: 0.95rem;
     }
-    .msg.user .bubble {
-      background: #282a2c;
-    }
-    .file-tags {
-      margin-top: 8px;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
+    .bubble p, .bubble ul, .bubble ol { margin-bottom: 10px; }
+    .bubble ul, .bubble ol { margin-left: 20px; }
 
-    /* Composer */
-    .composer-wrap {
-      padding: 0 24px 14px;
+    .input-wrap {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 12px 16px 22px;
+      background: linear-gradient(transparent, var(--bg) 35%);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
     }
-    .composer {
+    .attachment-bar {
       width: 100%;
-      max-width: 820px;
-      background: var(--pill);
-      border: 1px solid var(--border);
-      border-radius: 28px;
-      padding: 8px 10px 8px 18px;
-      display: flex;
+      max-width: 780px;
+      display: none;
       align-items: center;
       gap: 10px;
+      margin-bottom: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 14px;
+      font-size: 13px;
     }
-    .composer:focus-within {
-      border-color: rgba(138, 180, 248, 0.45);
+    .attachment-bar img, .attachment-bar video {
+      max-height: 44px;
+      border-radius: 8px;
+    }
+    .clear-file {
+      margin-left: auto;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .input-box {
+      width: 100%;
+      max-width: 780px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      position: relative;
     }
     .attach-btn {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--muted);
-      font-size: 1.15rem;
+      border: none;
+      background: #282a2c;
+      color: var(--text);
+      font-size: 20px;
       cursor: pointer;
-      display: grid;
-      place-items: center;
       flex-shrink: 0;
     }
-    .attach-btn:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+    .attach-menu {
+      display: none;
+      position: absolute;
+      bottom: 58px;
+      left: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 20;
+    }
+    .attach-menu button {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 8px 14px;
+      text-align: left;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .attach-menu button:hover { background: var(--surface-hover); }
     textarea {
       flex: 1;
       background: transparent;
       border: none;
-      outline: none;
       color: var(--text);
+      font-size: 15px;
       font-family: inherit;
-      font-size: 0.98rem;
       resize: none;
       max-height: 150px;
-      line-height: 1.45;
-      padding: 6px 0;
+      padding: 8px 4px;
+      outline: none;
     }
     .send-btn {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       border: none;
-      background: var(--send-bg);
-      color: #fff;
-      font-size: 1rem;
+      background: var(--accent);
+      color: #131314;
+      font-weight: bold;
       cursor: pointer;
-      display: grid;
-      place-items: center;
       flex-shrink: 0;
     }
-    .send-btn:hover { filter: brightness(1.08); }
-    .sub-meta {
-      width: 100%;
-      max-width: 820px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.76rem;
-      color: var(--muted);
-      padding: 0 8px;
-    }
-
-    @media (max-width: 900px) {
-      .prompts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 720px) {
-      .sidebar { display: none; }
-      .prompts { grid-template-columns: 1fr; }
-    }
+    .disclaimer { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    @media (max-width: 768px) { .sidebar { display: none; } }
   </style>
 </head>
 <body>
   <aside class="sidebar">
-    <div class="sidebar-top">
-      <button id="newChatBtn" class="new-chat-btn" type="button">+ New chat</button>
-      <div id="threadList" class="thread-list"></div>
-    </div>
+    <button class="new-chat-btn" onclick="resetChat()"><span>+</span> New chat</button>
     <div class="sidebar-footer">
-      Built with <strong>Python • Flask • Groq API</strong><br />
-      Deployed on Render
+      <strong>Nitro.Ai</strong><br />
+      Flask • Groq • Vision • Whisper
     </div>
   </aside>
 
-  <div class="main">
+  <main class="main">
     <header class="topbar">
-      <div class="brand">
-        <img src="/nitro-logo.png" alt="Nitro.Ai" onerror="this.style.display='none'" />
-        <span>Nitro.Ai</span>
-      </div>
-      <select id="modelSelect" class="model-pill" aria-label="Select model">
-        <option value="gpt-oss-120b">openai/gpt-oss-120b • Groq</option>
-        <option value="qwen/qwen3.8-27b">qwen/qwen3.8-27b • Groq</option>
-        <option value="whisper-large-v3-turbo">whisper-large-v3-turbo • Groq</option>
-      </select>
+      <span>Nitro.Ai</span>
+      <span class="model-badge" id="modelBadge">openai/gpt-oss-120b</span>
     </header>
 
-    <main id="canvas" class="canvas">
-      <section id="hero" class="hero">
-        <h1>Hello, Girish</h1>
-        <p>How can I help you today?</p>
-        <div class="prompts">
-          <button class="prompt-card" type="button" data-prompt="Explain RAG in simple terms">Explain RAG in simple terms</button>
-          <button class="prompt-card" type="button" data-prompt="Write a Python Flask REST API">Write a Python Flask REST API</button>
-          <button class="prompt-card" type="button" data-prompt="5 Gen AI interview questions">5 Gen AI interview questions</button>
-          <button class="prompt-card" type="button" data-prompt="How API keys stay secure">How API keys stay secure</button>
+    <div class="chat-container" id="chatScroll">
+      <div class="chat-inner" id="chatBox">
+        <div class="welcome" id="welcomeScreen">
+          <h1>Nitro.Ai</h1>
+          <p>Ask anything, or attach a photo, file, or video.</p>
         </div>
-      </section>
-      <div id="messages" class="messages"></div>
-    </main>
-
-    <div class="composer-wrap">
-      <form id="chatForm" class="composer">
-        <input id="fileInput" type="file" multiple accept="image/*,video/*,audio/*,.pdf,.txt,.md,.csv,.json" hidden />
-        <button id="attachBtn" class="attach-btn" type="button" title="Attach files">+</button>
-        <textarea id="promptInput" rows="1" placeholder="Ask anything..."></textarea>
-        <button id="sendBtn" class="send-btn" type="submit" title="Send">➤</button>
-      </form>
-      <div class="sub-meta">
-        <span id="fileStatus">AI responses may contain mistakes. Verify important information.</span>
-        <span id="threadIdLabel"></span>
       </div>
     </div>
-  </div>
+
+    <div class="input-wrap">
+      <div class="attachment-bar" id="attachmentBar">
+        <div id="previewMedia"></div>
+        <span id="fileName"></span>
+        <button class="clear-file" onclick="clearAttachment()" title="Remove">✕</button>
+      </div>
+
+      <form class="input-box" onsubmit="handleSubmit(event)">
+        <button type="button" class="attach-btn" onclick="toggleMenu()">+</button>
+        <div class="attach-menu" id="attachMenu">
+          <button type="button" onclick="pickFile('image/*')">Photo</button>
+          <button type="button" onclick="pickFile('.pdf,.txt,.csv,.py,.js,.json,.md')">File (PDF/Code/Text)</button>
+          <button type="button" onclick="pickFile('video/*,audio/*')">Video / Audio</button>
+        </div>
+        <input type="file" id="filePicker" style="display:none" onchange="onFileSelected(event)" />
+
+        <textarea id="userInput" rows="1" placeholder="Message Nitro.Ai..." onkeydown="handleKey(event)"></textarea>
+        <button type="submit" class="send-btn" id="sendBtn">➤</button>
+      </form>
+      <div class="disclaimer">Nitro.Ai can make mistakes. Check important details.</div>
+    </div>
+  </main>
 
   <script>
-    const STORAGE_KEY = "nitro_ai_threads_v1";
-    const ACTIVE_KEY = "nitro_ai_active_thread_v1";
+    const chatBox = document.getElementById("chatBox");
+    const chatScroll = document.getElementById("chatScroll");
+    const userInput = document.getElementById("userInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const attachMenu = document.getElementById("attachMenu");
+    const filePicker = document.getElementById("filePicker");
+    const attachmentBar = document.getElementById("attachmentBar");
+    const previewMedia = document.getElementById("previewMedia");
+    const fileNameEl = document.getElementById("fileName");
+    const modelBadge = document.getElementById("modelBadge");
 
-    const heroEl = document.getElementById("hero");
-    const messagesEl = document.getElementById("messages");
-    const canvasEl = document.getElementById("canvas");
-    const threadListEl = document.getElementById("threadList");
-    const threadIdLabelEl = document.getElementById("threadIdLabel");
-    const fileInputEl = document.getElementById("fileInput");
-    const fileStatusEl = document.getElementById("fileStatus");
-    const promptInputEl = document.getElementById("promptInput");
-    const modelSelectEl = document.getElementById("modelSelect");
-    const chatFormEl = document.getElementById("chatForm");
+    let selectedFile = null;
 
-    const defaultMetaText = "AI responses may contain mistakes. Verify important information.";
-
-    function makeUuid() {
-      return crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(16).slice(2);
+    function toggleMenu() {
+      attachMenu.style.display = attachMenu.style.display === "flex" ? "none" : "flex";
     }
 
-    function loadThreads() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
-      catch { return {}; }
+    function pickFile(accept) {
+      attachMenu.style.display = "none";
+      filePicker.accept = accept;
+      filePicker.click();
     }
 
-    function saveThreads(threads) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(threads));
-    }
+    function onFileSelected(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      selectedFile = file;
+      previewMedia.innerHTML = "";
+      fileNameEl.textContent = file.name;
+      attachmentBar.style.display = "flex";
 
-    let threads = loadThreads();
-    let activeId = localStorage.getItem(ACTIVE_KEY);
-    if (!activeId || !threads[activeId]) {
-      activeId = makeUuid();
-      threads[activeId] = { id: activeId, title: "New chat", messages: [] };
-      saveThreads(threads);
-      localStorage.setItem(ACTIVE_KEY, activeId);
-    }
-
-    function createThread() {
-      const id = makeUuid();
-      threads[id] = { id, title: "New chat", messages: [] };
-      activeId = id;
-      saveThreads(threads);
-      localStorage.setItem(ACTIVE_KEY, activeId);
-      renderAll();
-    }
-
-    function renderThreads() {
-      threadListEl.innerHTML = "";
-      for (const t of Object.values(threads).reverse()) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "thread-btn" + (t.id === activeId ? " active" : "");
-        btn.textContent = t.title || "New chat";
-        btn.onclick = () => {
-          activeId = t.id;
-          localStorage.setItem(ACTIVE_KEY, activeId);
-          renderAll();
-        };
-        threadListEl.appendChild(btn);
+      const url = URL.createObjectURL(file);
+      if (file.type.startsWith("image/")) {
+        previewMedia.innerHTML = `<img src="${url}" alt="preview" />`;
+      } else if (file.type.startsWith("video/")) {
+        previewMedia.innerHTML = `<video src="${url}" muted></video>`;
       }
-      threadIdLabelEl.textContent = activeId.slice(0, 8);
     }
 
-    function renderMessages() {
-      const current = threads[activeId];
-      const hasMessages = current && current.messages.length > 0;
-      heroEl.style.display = hasMessages ? "none" : "block";
-      messagesEl.innerHTML = "";
-      if (!hasMessages) return;
-
-      for (const m of current.messages) {
-        const row = document.createElement("div");
-        row.className = `msg ${m.role}`;
-
-        const avatar = document.createElement("div");
-        avatar.className = "avatar";
-        if (m.role === "assistant") {
-          avatar.innerHTML = `<img src="/nitro-bolt.png" alt="Nitro" onerror="this.parentElement.textContent='⚡'" />`;
-        } else {
-          avatar.textContent = "MG";
-        }
-
-        const bubble = document.createElement("div");
-        bubble.className = "bubble";
-        bubble.textContent = m.content;
-
-        if (m.files && m.files.length) {
-          const tags = document.createElement("div");
-          tags.className = "file-tags";
-          tags.textContent = "Files: " + m.files.join(", ");
-          bubble.appendChild(tags);
-        }
-
-        row.appendChild(avatar);
-        row.appendChild(bubble);
-        messagesEl.appendChild(row);
-      }
-      canvasEl.scrollTop = canvasEl.scrollHeight;
+    function clearAttachment() {
+      selectedFile = null;
+      filePicker.value = "";
+      previewMedia.innerHTML = "";
+      fileNameEl.textContent = "";
+      attachmentBar.style.display = "none";
     }
 
-    function renderAll() {
-      renderThreads();
-      renderMessages();
-    }
-
-    document.getElementById("newChatBtn").onclick = createThread;
-    document.getElementById("attachBtn").onclick = () => fileInputEl.click();
-
-    document.querySelectorAll(".prompt-card").forEach((card) => {
-      card.onclick = () => {
-        promptInputEl.value = card.dataset.prompt || "";
-        chatFormEl.requestSubmit();
-      };
-    });
-
-    fileInputEl.onchange = () => {
-      const names = Array.from(fileInputEl.files || []).map((f) => f.name);
-      fileStatusEl.textContent = names.length ? `Attached: ${names.join(", ")}` : defaultMetaText;
-    };
-
-    promptInputEl.addEventListener("input", () => {
-      promptInputEl.style.height = "auto";
-      promptInputEl.style.height = Math.min(promptInputEl.scrollHeight, 150) + "px";
-    });
-
-    promptInputEl.addEventListener("keydown", (e) => {
+    function handleKey(e) {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
-        chatFormEl.requestSubmit();
+        handleSubmit(e);
       }
-    });
+    }
 
-    chatFormEl.onsubmit = async (e) => {
+    function appendMessage(role, text, isHtml = false) {
+      const welcome = document.getElementById("welcomeScreen");
+      if (welcome) welcome.remove();
+
+      const row = document.createElement("div");
+      row.className = `msg ${role}`;
+      if (role === "user") {
+        row.innerHTML = `<div class="bubble"></div>`;
+        row.querySelector(".bubble").textContent = text;
+      } else {
+        row.innerHTML = `<div class="avatar">N</div><div class="bubble"></div>`;
+        const bubble = row.querySelector(".bubble");
+        if (isHtml) {
+          bubble.innerHTML = marked.parse(text);
+          bubble.querySelectorAll("pre code").forEach(el => hljs.highlightElement(el));
+        } else {
+          bubble.textContent = text;
+        }
+      }
+      chatBox.appendChild(row);
+      chatScroll.scrollTop = chatScroll.scrollHeight;
+      return row;
+    }
+
+    async function handleSubmit(e) {
       e.preventDefault();
-      const prompt = promptInputEl.value.trim();
-      const files = Array.from(fileInputEl.files || []);
-      if (!prompt && files.length === 0) return;
+      const message = userInput.value.trim();
+      if (!message && !selectedFile) return;
 
-      const current = threads[activeId];
-      const fileNames = files.map((f) => f.name);
-      current.messages.push({ role: "user", content: prompt || "(uploaded files)", files: fileNames });
-      if (current.title === "New chat" && prompt) {
-        current.title = prompt.slice(0, 34);
-      }
-      saveThreads(threads);
-      renderAll();
-
-      promptInputEl.value = "";
-      promptInputEl.style.height = "auto";
-      fileStatusEl.textContent = defaultMetaText;
+      const label = selectedFile ? `[${selectedFile.name}] ${message}` : message;
+      appendMessage("user", label);
+      const aiRow = appendMessage("ai", "Thinking...");
 
       const formData = new FormData();
-      formData.append("thread_id", activeId);
-      formData.append("message", prompt);
-      formData.append("model", modelSelectEl.value);
-      for (const f of files) formData.append("files", f);
-      fileInputEl.value = "";
+      formData.append("message", message);
+      if (selectedFile) formData.append("file", selectedFile);
 
-      const pending = { role: "assistant", content: "Thinking..." };
-      current.messages.push(pending);
-      renderMessages();
+      userInput.value = "";
+      const fileToSend = selectedFile;
+      clearAttachment();
+      sendBtn.disabled = true;
 
       try {
-        const res = await fetch("/api/chat", { method: "POST", body: formData });
+        const res = await fetch("/chat", { method: "POST", body: formData });
         const data = await res.json();
-        pending.content = res.ok
-          ? (data.reply || data.response || "No response returned.")
-          : (data.error || "Request failed.");
+        const bubble = aiRow.querySelector(".bubble");
+        if (data.error) {
+          bubble.textContent = data.error;
+        } else {
+          bubble.innerHTML = marked.parse(data.reply || "");
+          bubble.querySelectorAll("pre code").forEach(el => hljs.highlightElement(el));
+          if (data.model) modelBadge.textContent = data.model;
+        }
       } catch (err) {
-        pending.content = "Network error: " + err.message;
+        aiRow.querySelector(".bubble").textContent = "Network error while contacting Nitro.Ai.";
+      } finally {
+        sendBtn.disabled = false;
+        chatScroll.scrollTop = chatScroll.scrollHeight;
       }
+    }
 
-      saveThreads(threads);
-      renderMessages();
-    };
-
-    renderAll();
+    async function resetChat() {
+      await fetch("/reset", { method: "POST" });
+      location.reload();
+    }
   </script>
 </body>
 </html>
