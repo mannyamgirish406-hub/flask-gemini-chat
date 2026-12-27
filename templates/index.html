@@ -9,23 +9,22 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <style>
     :root {
-      --bg: #0f1117;
-      --sidebar: #161922;
-      --surface: #1b1f2b;
-      --surface-hover: #242a3a;
-      --border: #2c3345;
-      --text: #e6eaf2;
-      --muted: #9aa4b8;
-      --blue: #4da3ff;
-      --blue-bright: #6cb6ff;
-      --user-bubble: #232a3b;
+      --bg: #0f1012;
+      --sidebar: #13161d;
+      --panel: #181a1f;
+      --panel-2: #22252c;
+      --border: #2b303c;
+      --text: #e6e8ee;
+      --muted: #9aa2b1;
+      --blue: #38bdf8;
+      --grad: linear-gradient(135deg, #38bdf8, #818cf8, #f472b6);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
+      font-family: Inter, system-ui, -apple-system, sans-serif;
       height: 100vh;
       display: flex;
       overflow: hidden;
@@ -33,7 +32,7 @@
 
     /* Sidebar */
     .sidebar {
-      width: 270px;
+      width: 260px;
       background: var(--sidebar);
       border-right: 1px solid var(--border);
       padding: 16px;
@@ -45,33 +44,15 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 700;
-      color: var(--blue-bright);
-      padding: 4px 2px;
     }
-    .new-chat-btn {
-      background: rgba(77, 163, 255, 0.12);
-      color: var(--blue);
-      border: 1px solid rgba(77, 163, 255, 0.45);
-      padding: 11px 14px;
-      border-radius: 14px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      transition: background 0.2s;
-    }
-    .new-chat-btn:hover { background: rgba(77, 163, 255, 0.22); }
-
     .history-label {
       font-size: 11px;
-      text-transform: uppercase;
       letter-spacing: 0.08em;
+      text-transform: uppercase;
       color: var(--muted);
-      padding: 0 6px;
+      margin-top: 4px;
     }
     .history-list {
       flex: 1;
@@ -81,28 +62,27 @@
       gap: 6px;
     }
     .history-item {
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: 10px;
-      color: var(--blue);
-      font-size: 13.5px;
-      font-weight: 500;
+      font-size: 13px;
+      color: var(--muted);
       cursor: pointer;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       border: 1px solid transparent;
     }
-    .history-item:hover { background: var(--surface-hover); }
+    .history-item:hover { background: var(--panel-2); color: var(--text); }
     .history-item.active {
-      background: rgba(77, 163, 255, 0.16);
-      border-color: rgba(77, 163, 255, 0.45);
-      color: var(--blue-bright);
+      background: rgba(129, 140, 248, 0.14);
+      border-color: rgba(129, 140, 248, 0.35);
+      color: #ffffff;
     }
     .sidebar-footer {
       font-size: 12px;
       color: var(--muted);
-      border-top: 1px solid var(--border);
       padding-top: 12px;
+      border-top: 1px solid var(--border);
       line-height: 1.5;
     }
 
@@ -112,528 +92,539 @@
       display: flex;
       flex-direction: column;
       position: relative;
-      height: 100vh;
+      min-width: 0;
     }
     .topbar {
-      padding: 14px 24px;
+      padding: 14px 22px;
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
     }
     .topbar-left {
       display: flex;
       align-items: center;
       gap: 10px;
       font-weight: 600;
-      font-size: 17px;
-      color: var(--text);
+      min-width: 0;
     }
-    .chat-title {
-      color: var(--blue-bright);
-      font-weight: 600;
+    .topbar-title {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 420px;
     }
-    .badge {
+    .engine-pill {
       font-size: 12px;
-      color: var(--blue);
-      background: rgba(77, 163, 255, 0.12);
-      border: 1px solid rgba(77, 163, 255, 0.35);
-      padding: 5px 11px;
+      color: #c7d2fe;
+      background: rgba(129, 140, 248, 0.12);
+      border: 1px solid rgba(129, 140, 248, 0.3);
+      padding: 6px 12px;
       border-radius: 999px;
+      flex-shrink: 0;
     }
 
-    .chat-scroll {
+    /* Stream */
+    .stream {
       flex: 1;
       overflow-y: auto;
-      padding: 24px 16px 170px;
+      padding: 24px 18px 175px;
       display: flex;
       flex-direction: column;
       align-items: center;
     }
-    .chat-inner {
+    .stream-inner {
       width: 100%;
       max-width: 800px;
       display: flex;
       flex-direction: column;
       gap: 22px;
     }
-
-    .welcome { margin-top: 8vh; }
-    .welcome h1 {
-      font-size: 40px;
-      background: linear-gradient(90deg, #4da3ff, #7cc4ff, #9b8cff);
+    .hero { margin-top: 6vh; }
+    .hero h1 {
+      font-size: 38px;
+      background: var(--grad);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       margin-bottom: 8px;
     }
-    .welcome p { color: var(--muted); font-size: 19px; margin-bottom: 24px; }
-    .chips {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-    }
-    .chip {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 14px;
-      border-radius: 12px;
-      font-size: 13.5px;
-      cursor: pointer;
-    }
-    .chip:hover { background: var(--surface-hover); border-color: var(--blue); }
+    .hero p { color: var(--muted); font-size: 17px; }
 
-    .msg { display: flex; gap: 12px; line-height: 1.65; font-size: 15px; }
+    .msg { display: flex; gap: 12px; align-items: flex-start; }
     .msg.user { justify-content: flex-end; }
     .msg.user .bubble {
-      background: var(--user-bubble);
+      background: var(--panel-2);
       border: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 11px 16px;
       border-radius: 18px;
-      max-width: 78%;
+      max-width: 80%;
       white-space: pre-wrap;
+      line-height: 1.55;
     }
-    .avatar-m {
-      width: 34px;
-      height: 34px;
+    .m-avatar {
+      width: 32px;
+      height: 32px;
       border-radius: 10px;
-      background: rgba(77, 163, 255, 0.14);
-      border: 1px solid rgba(77, 163, 255, 0.5);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .msg.ai .bubble { flex: 1; overflow-x: auto; }
-    .bubble pre {
-      background: #0b0e14;
+      background: var(--panel-2);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin: 10px 0;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* MaxAI Markdown Styling */
+    .msg.ai .bubble {
+      flex: 1;
+      min-width: 0;
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.7;
       overflow-x: auto;
     }
-    .bubble p { margin-bottom: 10px; }
-    .bubble ul, .bubble ol { margin-left: 20px; margin-bottom: 10px; }
+    .msg.ai .bubble h1,
+    .msg.ai .bubble h2,
+    .msg.ai .bubble h3 {
+      margin: 18px 0 8px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .msg.ai .bubble p { margin: 0 0 12px; }
+    .msg.ai .bubble ul,
+    .msg.ai .bubble ol { margin: 6px 0 14px 22px; }
+    .msg.ai .bubble li { margin-bottom: 6px; }
+    .msg.ai .bubble li::marker { color: #818cf8; }
+    .msg.ai .bubble strong { color: #ffffff; font-weight: 600; }
+    .msg.ai .bubble blockquote {
+      margin: 12px 0;
+      padding: 10px 14px;
+      border-left: 3px solid #818cf8;
+      background: rgba(129, 140, 248, 0.08);
+      border-radius: 0 10px 10px 0;
+      color: #cbd5e1;
+    }
+    .msg.ai .bubble :not(pre) > code {
+      background: rgba(129, 140, 248, 0.14);
+      border: 1px solid rgba(129, 140, 248, 0.28);
+      color: #c7d2fe;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+    }
+    .msg.ai .bubble pre {
+      margin: 14px 0;
+      padding: 14px 16px;
+      background: #0b0d12;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow-x: auto;
+    }
+    .msg.ai .bubble pre code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: #e6e8ee;
+      font-size: 13.5px;
+    }
+    .msg.ai .bubble table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 14px;
+      background: #14171f;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .msg.ai .bubble th {
+      background: #1d2230;
+      color: #c7d2fe;
+      font-weight: 600;
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid #2f3648;
+    }
+    .msg.ai .bubble td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #232836;
+      vertical-align: top;
+    }
+    .msg.ai .bubble tr:last-child td { border-bottom: none; }
+    .msg.ai .bubble tr:hover td { background: rgba(129, 140, 248, 0.06); }
 
-    /* MaxAI M Thinking Animation */
-    .thinking-m {
+    /* Thinking M */
+    .m-thinking {
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      color: var(--blue);
+      color: var(--muted);
       font-size: 14px;
-      font-weight: 500;
-      padding: 6px 0;
     }
-    .m-pulse {
-      animation: mPulse 1.1s ease-in-out infinite;
-      transform-origin: center;
+    .m-glyph {
+      font-weight: 800;
+      font-size: 20px;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: maxPulse 1.1s ease-in-out infinite;
     }
-    @keyframes mPulse {
-      0%, 100% { transform: scale(0.92); filter: drop-shadow(0 0 2px rgba(77,163,255,0.4)); }
-      50% { transform: scale(1.14); filter: drop-shadow(0 0 10px rgba(77,163,255,0.95)); }
+    @keyframes maxPulse {
+      0%, 100% { transform: scale(0.92); opacity: 0.7; }
+      50% { transform: scale(1.18); opacity: 1; }
     }
 
-    /* Input Area */
+    /* Composer */
     .composer-wrap {
       position: absolute;
-      bottom: 0; left: 0; right: 0;
-      padding: 14px 16px 20px;
+      left: 0; right: 0; bottom: 0;
+      padding: 12px 16px 20px;
       background: linear-gradient(transparent, var(--bg) 35%);
       display: flex;
       flex-direction: column;
       align-items: center;
+      gap: 8px;
+    }
+    .chip {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .chip button {
+      background: none;
+      border: none;
+      color: #f87171;
+      font-weight: 700;
+      cursor: pointer;
     }
     .composer {
       width: 100%;
       max-width: 800px;
-      background: var(--surface);
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 10px 12px;
-    }
-    .composer:focus-within { border-color: var(--blue); }
-    .attachment-bar {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      background: #121620;
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 24px;
       padding: 8px 12px;
-      margin-bottom: 8px;
-      font-size: 13px;
-      color: var(--blue);
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      position: relative;
     }
-    .composer-row { display: flex; align-items: flex-end; gap: 8px; }
-
-    .attach-wrap { position: relative; }
-    .icon-btn {
-      width: 38px; height: 38px;
+    .attach-btn {
+      width: 36px; height: 36px;
       border-radius: 50%;
       border: 1px solid var(--border);
-      background: #23293a;
-      color: var(--blue);
+      background: var(--panel-2);
+      color: var(--text);
       font-size: 20px;
       cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
     }
-    .attach-menu {
+    .menu {
       display: none;
       position: absolute;
-      bottom: 48px;
-      left: 0;
-      background: #1d2230;
+      bottom: 58px;
+      left: 10px;
+      background: var(--panel-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 6px;
-      width: 170px;
+      flex-direction: column;
+      gap: 4px;
       z-index: 20;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
     }
-    .attach-menu.open { display: flex; flex-direction: column; gap: 2px; }
-    .attach-menu button {
-      background: transparent;
+    .menu.open { display: flex; }
+    .menu button {
+      background: none;
       border: none;
       color: var(--text);
+      padding: 8px 14px;
       text-align: left;
-      padding: 9px 12px;
       border-radius: 8px;
-      font-size: 13.5px;
       cursor: pointer;
+      font-size: 13px;
     }
-    .attach-menu button:hover { background: var(--surface-hover); color: var(--blue); }
-
+    .menu button:hover { background: #303540; }
     textarea {
       flex: 1;
-      background: transparent;
+      background: none;
       border: none;
       color: var(--text);
-      font-size: 15px;
-      font-family: inherit;
       resize: none;
       max-height: 150px;
       padding: 8px 4px;
+      font-size: 15px;
       outline: none;
+      font-family: inherit;
     }
     .send-btn {
       width: 38px; height: 38px;
       border-radius: 50%;
       border: none;
-      background: var(--blue);
-      color: #0b101b;
-      font-weight: 700;
+      background: var(--grad);
+      color: #0b0d10;
+      font-weight: 800;
       cursor: pointer;
+      flex-shrink: 0;
     }
-    .send-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .footer-note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .disclaimer {
+      font-size: 12px;
+      color: var(--muted);
+    }
 
-    @media (max-width: 768px) {
-      .sidebar { display: none; }
-    }
+    @media (max-width: 768px) { .sidebar { display: none; } }
   </style>
 </head>
 <body>
-  <svg width="0" height="0" style="position:absolute">
+  <!-- Shared MaxAI M Symbol -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="maxaiGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#38bdf8" />
+        <stop offset="50%" stop-color="#818cf8" />
+        <stop offset="100%" stop-color="#f472b6" />
+      </linearGradient>
+    </defs>
     <symbol id="maxai-m-symbol" viewBox="0 0 32 32">
-      <path d="M4 26V6l12 12L28 6v20" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="16" cy="25" r="2.2" fill="currentColor"/>
+      <path d="M5 25V7L16 18L27 7V25" fill="none" stroke="url(#maxaiGrad)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
     </symbol>
   </svg>
 
   <aside class="sidebar">
     <div class="brand">
-      <svg width="24" height="24"><use href="#maxai-m-symbol"/></svg>
+      <span class="m-avatar"><svg width="20" height="20"><use href="#maxai-m-symbol" /></svg></span>
       <span>MaxAI</span>
     </div>
-    <button class="new-chat-btn" onclick="createNewChat()">+ New chat</button>
     <div class="history-label">Chat History</div>
     <div class="history-list" id="historyList"></div>
     <div class="sidebar-footer">
-      <strong>MaxAI</strong> • Flask + Groq API<br />
-      Photo, File & Video ready
+      <strong>MaxAI</strong> &bull; Flask + Groq API<br />
+      Photo, File &amp; Video ready
     </div>
   </aside>
 
   <main class="main">
     <header class="topbar">
       <div class="topbar-left">
-        <svg width="20" height="20" style="color:var(--blue)"><use href="#maxai-m-symbol"/></svg>
-        <span class="chat-title" id="chatTitle">MaxAI</span>
+        <span class="m-avatar"><svg width="18" height="18"><use href="#maxai-m-symbol" /></svg></span>
+        <span class="topbar-title" id="topTitle">MaxAI</span>
       </div>
-      <span class="badge" id="modelBadge">openai/gpt-oss-120b</span>
+      <span class="engine-pill" id="modelBadge">MaxAI Engine</span>
     </header>
 
-    <div class="chat-scroll" id="chatScroll">
-      <div class="chat-inner" id="chatBox"></div>
+    <div class="stream" id="stream">
+      <div class="stream-inner" id="messages">
+        <div class="hero" id="hero">
+          <h1>MaxAI</h1>
+          <p>Ask anything, or attach a photo, file, or video.</p>
+        </div>
+      </div>
     </div>
 
     <div class="composer-wrap">
-      <form class="composer" onsubmit="handleSend(event)">
-        <div class="attachment-bar" id="attachmentBar">
-          <span id="attachmentName">No file attached</span>
-          <button type="button" onclick="clearAttachment()" style="background:none;border:none;color:#ff7b7b;cursor:pointer;">Remove</button>
+      <div class="chip" id="chip">
+        <span id="chipName"></span>
+        <button type="button" onclick="clearFile()">&times;</button>
+      </div>
+
+      <form class="composer" onsubmit="sendPrompt(event)">
+        <button type="button" class="attach-btn" onclick="toggleMenu()">+</button>
+        <div class="menu" id="menu">
+          <button type="button" onclick="pick('image/*')">Photo</button>
+          <button type="button" onclick="pick('.pdf,.txt,.csv,.md,.py,.js,.json')">File (PDF/Code/Text)</button>
+          <button type="button" onclick="pick('video/*,audio/*')">Video / Audio</button>
         </div>
-        <div class="composer-row">
-          <div class="attach-wrap" id="attachWrap">
-            <button type="button" class="icon-btn" onclick="toggleMenu()" title="Attach">+</button>
-            <div class="attach-menu" id="attachMenu">
-              <button type="button" onclick="pickFile('image/*')">📷 Photo</button>
-              <button type="button" onclick="pickFile('.pdf,.txt,.csv,.py,.js,.json,.md')">📄 File (PDF/Code)</button>
-              <button type="button" onclick="pickFile('video/*,audio/*')">🎬 Video / Audio</button>
-            </div>
-            <input type="file" id="fileInput" hidden onchange="onFileSelected(event)" />
-          </div>
-          <textarea id="promptInput" rows="1" placeholder="Message MaxAI..." onkeydown="onKeyDown(event)" oninput="autoResize(this)"></textarea>
-          <button type="submit" class="send-btn" id="sendBtn">➤</button>
-        </div>
+        <input type="file" id="fileInput" hidden onchange="onFilePicked()" />
+        <textarea id="prompt" rows="1" placeholder="Message MaxAI..." onkeydown="onKey(event)"></textarea>
+        <button class="send-btn" id="sendBtn" type="submit">&#10148;</button>
       </form>
-      <div class="footer-note">MaxAI can make mistakes. Verify important details.</div>
+      <div class="disclaimer">MaxAI can make mistakes. Verify important outputs.</div>
     </div>
   </main>
 
   <script>
-    const STORAGE_KEY = "maxai_chats_v2";
-    let lastNewChatAt = 0;
+    marked.setOptions({ gfm: true, breaks: true });
 
-    if (location.hash === "#reset") {
-      localStorage.removeItem(STORAGE_KEY);
-      history.replaceState(null, "", location.pathname + location.search);
-    }
-
+    const STORAGE_KEY = "maxai_chats_v1";
     let chats = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    let activeChatId = null;
+    let activeId = chats[0]?.id || createThreadId();
     let selectedFile = null;
 
-    function normalizeChats() {
-      let keptEmpty = false;
-      chats = chats
-        .filter(c => c && Array.isArray(c.messages))
-        .filter(c => {
-          if (c.messages.length > 0) return true;
-          if (keptEmpty) return false;
-          keptEmpty = true;
-          return true;
-        })
-        .slice(0, 30);
-    }
-
-    function saveChats() {
-      normalizeChats();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
-    }
-
-    function updateTopbarTitle() {
-      document.getElementById("chatTitle").textContent = "MaxAI";
-    }
-
-    function createNewChat() {
-      const now = Date.now();
-      if (now - lastNewChatAt < 400) return;
-      lastNewChatAt = now;
-
-      const empty = chats.find(c => c.messages.length === 0);
-      if (empty) {
-        activeChatId = empty.id;
-        renderSidebar();
-        renderChat();
-        return;
-      }
-
-      const chat = { id: "chat_" + now, title: "New chat", messages: [] };
-      chats.unshift(chat);
-      activeChatId = chat.id;
+    if (!chats.some(c => c.id === activeId)) {
+      chats.unshift({ id: activeId, title: "MaxAI", messages: [] });
       saveChats();
-      renderSidebar();
-      renderChat();
     }
 
-    function selectChat(id) {
-      activeChatId = id;
-      renderSidebar();
-      renderChat();
+    function createThreadId() {
+      return "chat_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+    }
+    function saveChats() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(chats.slice(0, 25)));
+    }
+    function getActiveChat() {
+      return chats.find(c => c.id === activeId);
     }
 
-    function renderSidebar() {
+    function renderHistory() {
       const list = document.getElementById("historyList");
       list.innerHTML = "";
-      chats.forEach(chat => {
+      chats.forEach(c => {
         const el = document.createElement("div");
-        el.className = "history-item" + (chat.id === activeChatId ? " active" : "");
-        el.textContent = chat.title;
-        el.onclick = () => selectChat(chat.id);
+        el.className = "history-item" + (c.id === activeId ? " active" : "");
+        el.textContent = c.title || "MaxAI";
+        el.onclick = () => {
+          activeId = c.id;
+          renderHistory();
+          renderMessages();
+        };
         list.appendChild(el);
       });
-      updateTopbarTitle();
     }
 
-    function renderChat() {
-      updateTopbarTitle();
-      const box = document.getElementById("chatBox");
-      const chat = chats.find(c => c.id === activeChatId);
-      if (!chat || chat.messages.length === 0) {
+    function renderMarkdownInto(el, text) {
+      el.innerHTML = marked.parse(text || "");
+      el.querySelectorAll("pre code").forEach(block => hljs.highlightElement(block));
+    }
+
+    function renderMessages() {
+      const chat = getActiveChat();
+      const box = document.getElementById("messages");
+      document.getElementById("topTitle").textContent = chat?.title || "MaxAI";
+      box.innerHTML = "";
+
+      if (!chat || !chat.messages.length) {
         box.innerHTML = `
-          <div class="welcome">
-            <h1>Hello, I'm MaxAI</h1>
-            <p>Ask anything, or click + to upload a photo, file, or video.</p>
-            <div class="chips">
-              <div class="chip" onclick="quickAsk('Explain RAG in simple terms')">Explain RAG in simple terms</div>
-              <div class="chip" onclick="quickAsk('Write a Flask API with error handling')">Write a Flask API</div>
-              <div class="chip" onclick="quickAsk('Give 5 Gen AI intern interview questions')">Gen AI interview prep</div>
-            </div>
+          <div class="hero" id="hero">
+            <h1>MaxAI</h1>
+            <p>Ask anything, or attach a photo, file, or video.</p>
           </div>`;
         return;
       }
 
-      box.innerHTML = "";
       chat.messages.forEach(m => {
         const row = document.createElement("div");
-        row.className = `msg ${m.role}`;
         if (m.role === "user") {
-          row.innerHTML = `<div class="bubble"></div>`;
-          row.querySelector(".bubble").textContent = m.content;
+          row.className = "msg user";
+          const bubble = document.createElement("div");
+          bubble.className = "bubble";
+          bubble.textContent = m.content;
+          row.appendChild(bubble);
         } else {
+          row.className = "msg ai";
           row.innerHTML = `
-            <div class="avatar-m" style="color:var(--blue)"><svg width="20" height="20"><use href="#maxai-m-symbol"/></svg></div>
+            <div class="m-avatar"><svg width="18" height="18"><use href="#maxai-m-symbol" /></svg></div>
             <div class="bubble"></div>`;
-          const bubble = row.querySelector(".bubble");
-          bubble.innerHTML = marked.parse(m.content);
-          bubble.querySelectorAll("pre code").forEach(el => hljs.highlightElement(el));
+          renderMarkdownInto(row.querySelector(".bubble"), m.content);
         }
         box.appendChild(row);
       });
-      const scroll = document.getElementById("chatScroll");
-      scroll.scrollTop = scroll.scrollHeight;
+
+      const stream = document.getElementById("stream");
+      stream.scrollTop = stream.scrollHeight;
     }
 
-    function autoResize(el) {
-      el.style.height = "auto";
-      el.style.height = Math.min(el.scrollHeight, 150) + "px";
+    function toggleMenu() { document.getElementById("menu").classList.toggle("open"); }
+    function pick(accept) {
+      const fi = document.getElementById("fileInput");
+      fi.accept = accept;
+      document.getElementById("menu").classList.remove("open");
+      fi.click();
     }
-
-    function quickAsk(text) {
-      const input = document.getElementById("promptInput");
-      input.value = text;
-      autoResize(input);
-      handleSend(new Event("submit"));
-    }
-
-    function toggleMenu() {
-      document.getElementById("attachMenu").classList.toggle("open");
-    }
-
-    document.addEventListener("click", (e) => {
-      const wrap = document.getElementById("attachWrap");
-      if (wrap && !wrap.contains(e.target)) {
-        document.getElementById("attachMenu").classList.remove("open");
+    function onFilePicked() {
+      const fi = document.getElementById("fileInput");
+      selectedFile = fi.files[0] || null;
+      if (selectedFile) {
+        document.getElementById("chipName").textContent = selectedFile.name;
+        document.getElementById("chip").style.display = "flex";
       }
-    });
-
-    function pickFile(accept) {
-      document.getElementById("attachMenu").classList.remove("open");
-      const input = document.getElementById("fileInput");
-      input.accept = accept;
-      input.click();
     }
-
-    function onFileSelected(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      selectedFile = file;
-      document.getElementById("attachmentName").textContent = `Attached: ${file.name}`;
-      document.getElementById("attachmentBar").style.display = "flex";
-    }
-
-    function clearAttachment() {
+    function clearFile() {
       selectedFile = null;
       document.getElementById("fileInput").value = "";
-      document.getElementById("attachmentBar").style.display = "none";
+      document.getElementById("chip").style.display = "none";
     }
-
-    function onKeyDown(e) {
+    function onKey(e) {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
-        handleSend(e);
+        sendPrompt(e);
       }
     }
 
-    async function handleSend(e) {
+    async function sendPrompt(e) {
       e.preventDefault();
-      const input = document.getElementById("promptInput");
-      const text = input.value.trim();
+      const promptEl = document.getElementById("prompt");
+      const text = promptEl.value.trim();
       if (!text && !selectedFile) return;
 
-      let chat = chats.find(c => c.id === activeChatId);
-      if (!chat) {
-        createNewChat();
-        chat = chats[0];
-      }
+      const chat = getActiveChat();
+      const fileToSend = selectedFile;
+      const userLabel = fileToSend ? `[${fileToSend.name}] ${text}` : text;
 
-      const displayUserText = selectedFile
-        ? `${text ? text + "\n" : ""}[Attached: ${selectedFile.name}]`
-        : text;
-
-      if (chat.messages.length === 0) {
-        chat.title = (text || selectedFile.name).slice(0, 36);
+      if (chat.title === "MaxAI") {
+        chat.title = (text || fileToSend.name).slice(0, 32);
       }
-      chat.messages.push({ role: "user", content: displayUserText });
+      chat.messages.push({ role: "user", content: userLabel });
       saveChats();
-      renderSidebar();
-      renderChat();
 
-      const box = document.getElementById("chatBox");
-      const thinkingRow = document.createElement("div");
-      thinkingRow.className = "msg ai";
-      thinkingRow.innerHTML = `
-        <div class="avatar-m" style="color:var(--blue)">
-          <svg class="m-pulse" width="20" height="20"><use href="#maxai-m-symbol"/></svg>
-        </div>
-        <div class="thinking-m">MaxAI is thinking...</div>`;
-      box.appendChild(thinkingRow);
-      const scroll = document.getElementById("chatScroll");
-      scroll.scrollTop = scroll.scrollHeight;
+      promptEl.value = "";
+      clearFile();
+      renderHistory();
+      renderMessages();
 
-      const sendBtn = document.getElementById("sendBtn");
-      sendBtn.disabled = true;
-      input.value = "";
-      autoResize(input);
+      const box = document.getElementById("messages");
+      const typingRow = document.createElement("div");
+      typingRow.className = "msg ai";
+      typingRow.innerHTML = `
+        <div class="m-avatar"><svg width="18" height="18"><use href="#maxai-m-symbol" /></svg></div>
+        <div class="bubble"><div class="m-thinking"><span class="m-glyph">M</span><span>MaxAI is thinking...</span></div></div>`;
+      box.appendChild(typingRow);
+
+      const stream = document.getElementById("stream");
+      stream.scrollTop = stream.scrollHeight;
+
+      const btn = document.getElementById("sendBtn");
+      btn.disabled = true;
 
       try {
-        const formData = new FormData();
-        formData.append("message", text);
-        formData.append("history", JSON.stringify(chat.messages.slice(-8)));
-        if (selectedFile) formData.append("file", selectedFile);
-
-        const res = await fetch("/chat", { method: "POST", body: formData });
+        let res;
+        if (fileToSend) {
+          const fd = new FormData();
+          fd.append("message", text);
+          fd.append("file", fileToSend);
+          res = await fetch("/chat", { method: "POST", body: fd });
+        } else {
+          res = await fetch("/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: text }),
+          });
+        }
         const data = await res.json();
         const reply = data.reply || data.error || "No response.";
-        if (data.model) document.getElementById("modelBadge").textContent = data.model;
-
+        if (data.model) {
+          document.getElementById("modelBadge").textContent = data.model;
+        }
         chat.messages.push({ role: "assistant", content: reply });
         saveChats();
-      } catch (err) {
-        chat.messages.push({ role: "assistant", content: "Connection error. Please try again." });
+        renderMessages();
+      } catch {
+        chat.messages.push({ role: "assistant", content: "Network error contacting MaxAI." });
         saveChats();
+        renderMessages();
       } finally {
-        clearAttachment();
-        sendBtn.disabled = false;
-        renderChat();
+        btn.disabled = false;
       }
     }
 
-    normalizeChats();
-    if (chats.length === 0) {
-      createNewChat();
-    } else {
-      activeChatId = chats[0].id;
-      saveChats();
-      renderSidebar();
-      renderChat();
-    }
+    renderHistory();
+    renderMessages();
   </script>
 </body>
 </html>
