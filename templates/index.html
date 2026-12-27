@@ -50,6 +50,21 @@
       color: var(--blue-bright);
       padding: 4px 2px;
     }
+    .new-chat-btn {
+      background: rgba(77, 163, 255, 0.12);
+      color: var(--blue);
+      border: 1px solid rgba(77, 163, 255, 0.45);
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+    .new-chat-btn:hover { background: rgba(77, 163, 255, 0.22); }
 
     .history-label {
       font-size: 11px;
@@ -335,6 +350,7 @@
       <svg width="24" height="24"><use href="#maxai-m-symbol"/></svg>
       <span>MaxAI</span>
     </div>
+    <button class="new-chat-btn" onclick="createNewChat()">+ New chat</button>
     <div class="history-label">Chat History</div>
     <div class="history-list" id="historyList"></div>
     <div class="sidebar-footer">
@@ -347,7 +363,7 @@
     <header class="topbar">
       <div class="topbar-left">
         <svg width="20" height="20" style="color:var(--blue)"><use href="#maxai-m-symbol"/></svg>
-        <span class="chat-title" id="chatTitle">New chat</span>
+        <span class="chat-title" id="chatTitle">MaxAI</span>
       </div>
       <span class="badge" id="modelBadge">openai/gpt-oss-120b</span>
     </header>
@@ -391,11 +407,30 @@
     }
 
     function updateTopbarTitle() {
-      const chat = chats.find(c => c.id === activeChatId);
-      document.getElementById("chatTitle").textContent = chat ? chat.title : "New chat";
+      document.getElementById("chatTitle").textContent = "MaxAI";
+    }
+
+    function dedupeEmptyChats() {
+      let seenEmpty = false;
+      chats = chats.filter(chat => {
+        const isEmptyNewChat = chat.messages.length === 0 && chat.title === "New chat";
+        if (!isEmptyNewChat) return true;
+        if (seenEmpty) return false;
+        seenEmpty = true;
+        return true;
+      });
     }
 
     function createNewChat() {
+      dedupeEmptyChats();
+      const existingEmpty = chats.find(c => c.messages.length === 0);
+      if (existingEmpty) {
+        activeChatId = existingEmpty.id;
+        saveChats();
+        renderSidebar();
+        renderChat();
+        return;
+      }
       const id = "chat_" + Date.now();
       const chat = { id, title: "New chat", messages: [] };
       chats.unshift(chat);
@@ -578,10 +613,12 @@
       }
     }
 
+    dedupeEmptyChats();
     if (chats.length === 0) {
       createNewChat();
     } else {
       activeChatId = chats[0].id;
+      saveChats();
       renderSidebar();
       renderChat();
     }
