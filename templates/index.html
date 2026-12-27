@@ -47,6 +47,18 @@
       font-size: 18px;
       font-weight: 700;
     }
+    .new-chat-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+    }
+    .new-chat-btn:hover { background: #2c313c; }
     .history-label {
       font-size: 11px;
       letter-spacing: 0.08em;
@@ -402,6 +414,7 @@
       <span class="m-avatar"><svg width="20" height="20"><use href="#maxai-m-symbol" /></svg></span>
       <span>MaxAI</span>
     </div>
+    <button class="new-chat-btn" type="button" onclick="startNewChat()">+ New chat</button>
     <div class="history-label">Chat History</div>
     <div class="history-list" id="historyList"></div>
     <div class="sidebar-footer">
@@ -453,33 +466,41 @@
     marked.setOptions({ gfm: true, breaks: true });
 
     const STORAGE_KEY = "maxai_chats_v1";
-    let chats = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let chats = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]")
+      .filter(c => Array.isArray(c.messages) && c.messages.length > 0);
     let activeId = chats[0]?.id || createThreadId();
+    let draftMode = chats.length === 0;
     let selectedFile = null;
-
-    if (!chats.some(c => c.id === activeId)) {
-      chats.unshift({ id: activeId, title: "MaxAI", messages: [] });
-      saveChats();
-    }
 
     function createThreadId() {
       return "chat_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
     }
     function saveChats() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(chats.slice(0, 25)));
+      const nonEmpty = chats.filter(c => Array.isArray(c.messages) && c.messages.length > 0);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(nonEmpty.slice(0, 25)));
     }
     function getActiveChat() {
       return chats.find(c => c.id === activeId);
+    }
+    function startNewChat() {
+      draftMode = true;
+      activeId = createThreadId();
+      clearFile();
+      document.getElementById("prompt").value = "";
+      renderHistory();
+      renderMessages();
     }
 
     function renderHistory() {
       const list = document.getElementById("historyList");
       list.innerHTML = "";
-      chats.forEach(c => {
+      const visibleChats = chats.filter(c => Array.isArray(c.messages) && c.messages.length > 0);
+      visibleChats.forEach(c => {
         const el = document.createElement("div");
-        el.className = "history-item" + (c.id === activeId ? " active" : "");
+        el.className = "history-item" + (!draftMode && c.id === activeId ? " active" : "");
         el.textContent = c.title || "MaxAI";
         el.onclick = () => {
+          draftMode = false;
           activeId = c.id;
           renderHistory();
           renderMessages();
@@ -494,7 +515,7 @@
     }
 
     function renderMessages() {
-      const chat = getActiveChat();
+      const chat = draftMode ? null : getActiveChat();
       const box = document.getElementById("messages");
       document.getElementById("topTitle").textContent = chat?.title || "MaxAI";
       box.innerHTML = "";
@@ -563,13 +584,15 @@
       const text = promptEl.value.trim();
       if (!text && !selectedFile) return;
 
-      const chat = getActiveChat();
       const fileToSend = selectedFile;
       const userLabel = fileToSend ? `[${fileToSend.name}] ${text}` : text;
 
-      if (chat.title === "MaxAI") {
-        chat.title = (text || fileToSend.name).slice(0, 32);
+      let chat = getActiveChat();
+      if (!chat) {
+        chat = { id: activeId, title: (text || fileToSend.name).slice(0, 32), messages: [] };
+        chats.unshift(chat);
       }
+      draftMode = false;
       chat.messages.push({ role: "user", content: userLabel });
       saveChats();
 
