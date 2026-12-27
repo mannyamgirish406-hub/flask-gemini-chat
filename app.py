@@ -1,11 +1,10 @@
 import base64
-import json
 import os
 from flask import Flask, jsonify, render_template, request
 from openai import OpenAI
 from pypdf import PdfReader
 
-app = Flask(_name_)
+app = Flask(__name__)
 
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
 TEXT_MODEL = os.environ.get("GROQ_MODEL_ID", "openai/gpt-oss-120b")
@@ -19,17 +18,20 @@ client = OpenAI(
 
 
 def extract_file_text(file_storage):
-    filename = (file_storage.filename or "").lower()
-    if filename.endswith(".pdf"):
+    name = (file_storage.filename or "").lower()
+    if name.endswith(".pdf"):
         reader = PdfReader(file_storage)
         pages = []
         for idx, page in enumerate(reader.pages, start=1):
-            text = (page.extract_text() or "").strip()
-            if text:
-                pages.append(f"[Page {idx}]\n{text}")
+            txt = (page.extract_text() or "").strip()
+            if txt:
+                pages.append(f"[Page {idx}]\n{txt}")
         return "\n\n".join(pages)[:15000]
     raw = file_storage.read()
-    return raw.decode("utf-8", errors="ignore")[:15000]
+    try:
+        return raw.decode("utf-8", errors="ignore")[:15000]
+    except Exception:
+        return ""
 
 
 @app.route("/")
@@ -40,40 +42,28 @@ def index():
 @app.route("/chat", methods=["POST"])
 def chat():
     if not GROQ_API_KEY:
-        return jsonify({"error": "GROQ_API_KEY is not configured on Render."}), 500
+        return jsonify({"error": "GROQ_API_KEY is not configured."}), 500
 
     if request.content_type and "multipart/form-data" in request.content_type:
         message = (request.form.get("message") or "").strip()
-        history_raw = request.form.get("history") or "[]"
-        uploaded_file = request.files.get("file")
+        uploaded = request.files.get("file")
     else:
         data = request.get_json(silent=True) or {}
         message = (data.get("message") or "").strip()
-        history_raw = json.dumps(data.get("history") or [])
-        uploaded_file = None
+        uploaded = None
 
-    try:
-        history = json.loads(history_raw)
-        if not isinstance(history, list):
-            history = []
-    except Exception:
-        history = []
-
-    if not message and not uploaded_file:
-        return jsonify({"error": "Enter a message or attach a photo, file, or video."}), 400
+    if not message and not uploaded:
+        return jsonify({"error": "Enter a prompt or attach a photo, file, or video."}), 400
 
     system_prompt = (
-        "You are MaxAI, a sharp, helpful AI assistant built by Mannyam Girish. "
-        "Respond clearly using Markdown, bullet points, and code blocks."
+        "You are MaxAI, a sharp, helpful AI assistant. "
+        "Respond clearly with clean Markdown, lists, tables, and syntax-fenced code blocks."
     )
 
     try:
-        # 1. Photo -> Groq Vision model (qwen/qwen3.8-27b)
-        if uploaded_file and (uploaded_file.mimetype or "").startswith("image/"):
-            img_bytes = uploaded_file.read()
-            b64_img = base64.b64encode(img_bytes).decode("utf-8")
-            prompt_text = message or "Analyze this image and explain what you see."
-
+        # Photo -> Groq Vision
+        if uploaded and (uploaded.mimetype or "").startswith("image/"):
+            b64 = base64.b64encode(uploaded.read()).decode("utf-8")
             completion = client.chat.completions.create(
                 model=VISION_MODEL,
                 messages=[
@@ -81,11 +71,11 @@ def chat():
                     {
                         "role": "user",
                         "content": [
-                            {"type": "text", "text": prompt_text},
+                            {"type": "text", "text": message or "Analyze this image."},
                             {
                                 "type": "image_url",
                                 "image_url": {
-                                    "url": f"data:{uploaded_file.mimetype};base64,{b64_img}"
+                                    "url": f"data:{uploaded.mimetype};base64,{b64}"
                                 },
                             },
                         ],
@@ -93,66 +83,77 @@ def chat():
                 ],
                 temperature=0.4,
             )
-            return jsonify({"reply": completion.choices[0].message.content or "", "model": VISION_MODEL})
+            return jsonify(
+                {
+                    "reply": completion.choices[0].message.content or "",
+                    "model": VISION_MODEL,
+                }
+            )
 
-        # 2. Video / Audio -> Whisper transcription + text LLM
-        if uploaded_file and (
-            (uploaded_file.mimetype or "").startswith("video/")
-            or (uploaded_file.mimetype or "").startswith("audio/")
+        # Video / Audio -> Whisper transcription + GPT-OSS reasoning
+        if uploaded and (
+            (uploaded.mimetype or "").startswith("video/")
+            or (uploaded.mimetype or "").startswith("audio/")
         ):
+            uploaded.stream.seek(0)
             transcript = client.audio.transcriptions.create(
                 model=WHISPER_MODEL,
-                file=(uploaded_file.filename, uploaded_file.read(), uploaded_file.mimetype),
+                file=(uploaded.filename, uploaded.read(), uploaded.mimetype),
             )
             transcript_text = getattr(transcript, "text", str(transcript))
-            user_prompt = (
-                f"Attached media: {uploaded_file.filename}\n"
-                f"Transcript:\n{transcript_text[:12000]}\n\n"
-                f"Task: {message or 'Summarize this video/audio clearly.'}"
+            prompt = (
+                f"File: {uploaded.filename}\nTranscript:\n{transcript_text[:12000]}\n\n"
+                f"Request: {message or 'Summarize this video/audio.'}"
             )
             completion = client.chat.completions.create(
                 model=TEXT_MODEL,
                 messages=[
                     {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt},
+                    {"role": "user", "content": prompt},
                 ],
                 temperature=0.4,
             )
-            return jsonify({
-                "reply": completion.choices[0].message.content or "",
-                "model": f"{WHISPER_MODEL} + {TEXT_MODEL}",
-            })
+            return jsonify(
+                {
+                    "reply": completion.choices[0].message.content or "",
+                    "model": f"{WHISPER_MODEL} + {TEXT_MODEL}",
+                }
+            )
 
-        # 3. Document / File -> extracted text + text LLM
-        if uploaded_file:
-            doc_text = extract_file_text(uploaded_file)
+        # Document / File -> extracted text + GPT-OSS
+        if uploaded:
+            doc_text = extract_file_text(uploaded)
             if not doc_text:
-                return jsonify({"error": f"Could not read text from {uploaded_file.filename}."}), 400
-            user_prompt = (
-                f"Attached file ({uploaded_file.filename}):\n{doc_text}\n\n"
-                f"Task: {message or 'Summarize this document.'}"
+                return jsonify({"error": "Could not extract text from this file."}), 400
+            prompt = (
+                f"File ({uploaded.filename}):\n{doc_text}\n\n"
+                f"Question: {message or 'Summarize this file.'}"
             )
         else:
-            user_prompt = message
-
-        messages = [{"role": "system", "content": system_prompt}]
-        for item in history[-8:]:
-            role = item.get("role")
-            content = item.get("content")
-            if role in ("user", "assistant") and isinstance(content, str):
-                messages.append({"role": role, "content": content})
-        messages.append({"role": "user", "content": user_prompt})
+            prompt = message
 
         completion = client.chat.completions.create(
             model=TEXT_MODEL,
-            messages=messages,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": prompt},
+            ],
             temperature=0.4,
         )
-        return jsonify({"reply": completion.choices[0].message.content or "", "model": TEXT_MODEL})
+        return jsonify(
+            {
+                "reply": completion.choices[0].message.content or "",
+                "model": TEXT_MODEL,
+            }
+        )
 
     except Exception as exc:
         return jsonify({"error": f"MaxAI error: {exc}"}), 502
 
 
-if _name_ == "_main_":
-    app.run(host="127.0.0.1", port=5000, debug=True
+if __name__ == "__main__":
+    app.run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5000)),
+        debug=False,
+    )
