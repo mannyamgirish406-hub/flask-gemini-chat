@@ -50,21 +50,6 @@
       color: var(--blue-bright);
       padding: 4px 2px;
     }
-    .new-chat-btn {
-      background: rgba(77, 163, 255, 0.12);
-      color: var(--blue);
-      border: 1px solid rgba(77, 163, 255, 0.45);
-      padding: 11px 14px;
-      border-radius: 14px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      transition: background 0.2s;
-    }
-    .new-chat-btn:hover { background: rgba(77, 163, 255, 0.22); }
 
     .history-label {
       font-size: 11px;
@@ -127,6 +112,15 @@
       gap: 10px;
       font-weight: 600;
       font-size: 17px;
+      color: var(--text);
+    }
+    .chat-title {
+      color: var(--blue-bright);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 420px;
     }
     .badge {
       font-size: 12px;
@@ -329,7 +323,6 @@
   </style>
 </head>
 <body>
-  <!-- Reusable MaxAI SVG Symbol -->
   <svg width="0" height="0" style="position:absolute">
     <symbol id="maxai-m-symbol" viewBox="0 0 32 32">
       <path d="M4 26V6l12 12L28 6v20" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -354,7 +347,7 @@
     <header class="topbar">
       <div class="topbar-left">
         <svg width="20" height="20" style="color:var(--blue)"><use href="#maxai-m-symbol"/></svg>
-        <span>MaxAI</span>
+        <span class="chat-title" id="chatTitle">New chat</span>
       </div>
       <span class="badge" id="modelBadge">openai/gpt-oss-120b</span>
     </header>
@@ -370,16 +363,16 @@
           <button type="button" onclick="clearAttachment()" style="background:none;border:none;color:#ff7b7b;cursor:pointer;">Remove</button>
         </div>
         <div class="composer-row">
-          <div class="attach-wrap">
+          <div class="attach-wrap" id="attachWrap">
             <button type="button" class="icon-btn" onclick="toggleMenu()" title="Attach">+</button>
             <div class="attach-menu" id="attachMenu">
               <button type="button" onclick="pickFile('image/*')">📷 Photo</button>
               <button type="button" onclick="pickFile('.pdf,.txt,.csv,.py,.js,.json,.md')">📄 File (PDF/Code)</button>
-              <button type="button" onclick="pickFile('video/,audio/')">🎬 Video / Audio</button>
+              <button type="button" onclick="pickFile('video/*,audio/*')">🎬 Video / Audio</button>
             </div>
             <input type="file" id="fileInput" hidden onchange="onFileSelected(event)" />
           </div>
-          <textarea id="promptInput" rows="1" placeholder="Message MaxAI..." onkeydown="onKeyDown(event)"></textarea>
+          <textarea id="promptInput" rows="1" placeholder="Message MaxAI..." onkeydown="onKeyDown(event)" oninput="autoResize(this)"></textarea>
           <button type="submit" class="send-btn" id="sendBtn">➤</button>
         </div>
       </form>
@@ -395,6 +388,11 @@
 
     function saveChats() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
+    }
+
+    function updateTopbarTitle() {
+      const chat = chats.find(c => c.id === activeChatId);
+      document.getElementById("chatTitle").textContent = chat ? chat.title : "New chat";
     }
 
     function createNewChat() {
@@ -423,9 +421,11 @@
         el.onclick = () => selectChat(chat.id);
         list.appendChild(el);
       });
+      updateTopbarTitle();
     }
 
     function renderChat() {
+      updateTopbarTitle();
       const box = document.getElementById("chatBox");
       const chat = chats.find(c => c.id === activeChatId);
       if (!chat || chat.messages.length === 0) {
@@ -445,9 +445,9 @@
       box.innerHTML = "";
       chat.messages.forEach(m => {
         const row = document.createElement("div");
-        row.className = msg ${m.role};
+        row.className = `msg ${m.role}`;
         if (m.role === "user") {
-          row.innerHTML = <div class="bubble"></div>;
+          row.innerHTML = `<div class="bubble"></div>`;
           row.querySelector(".bubble").textContent = m.content;
         } else {
           row.innerHTML = `
@@ -459,17 +459,32 @@
         }
         box.appendChild(row);
       });
-      document.getElementById("chatScroll").scrollTop = document.getElementById("chatScroll").scrollHeight;
+      const scroll = document.getElementById("chatScroll");
+      scroll.scrollTop = scroll.scrollHeight;
+    }
+
+    function autoResize(el) {
+      el.style.height = "auto";
+      el.style.height = Math.min(el.scrollHeight, 150) + "px";
     }
 
     function quickAsk(text) {
-      document.getElementById("promptInput").value = text;
+      const input = document.getElementById("promptInput");
+      input.value = text;
+      autoResize(input);
       handleSend(new Event("submit"));
     }
 
     function toggleMenu() {
       document.getElementById("attachMenu").classList.toggle("open");
     }
+
+    document.addEventListener("click", (e) => {
+      const wrap = document.getElementById("attachWrap");
+      if (wrap && !wrap.contains(e.target)) {
+        document.getElementById("attachMenu").classList.remove("open");
+      }
+    });
 
     function pickFile(accept) {
       document.getElementById("attachMenu").classList.remove("open");
@@ -482,7 +497,7 @@
       const file = e.target.files[0];
       if (!file) return;
       selectedFile = file;
-      document.getElementById("attachmentName").textContent = Attached: ${file.name};
+      document.getElementById("attachmentName").textContent = `Attached: ${file.name}`;
       document.getElementById("attachmentBar").style.display = "flex";
     }
 
@@ -505,9 +520,14 @@
       const text = input.value.trim();
       if (!text && !selectedFile) return;
 
-      const chat = chats.find(c => c.id === activeChatId);
+      let chat = chats.find(c => c.id === activeChatId);
+      if (!chat) {
+        createNewChat();
+        chat = chats[0];
+      }
+
       const displayUserText = selectedFile
-        ? ${text ? text + "\n" : ""}[Attached: ${selectedFile.name}]
+        ? `${text ? text + "\n" : ""}[Attached: ${selectedFile.name}]`
         : text;
 
       if (chat.messages.length === 0) {
@@ -527,11 +547,13 @@
         </div>
         <div class="thinking-m">MaxAI is thinking...</div>`;
       box.appendChild(thinkingRow);
-      document.getElementById("chatScroll").scrollTop = document.getElementById("chatScroll").scrollHeight;
+      const scroll = document.getElementById("chatScroll");
+      scroll.scrollTop = scroll.scrollHeight;
 
       const sendBtn = document.getElementById("sendBtn");
       sendBtn.disabled = true;
       input.value = "";
+      autoResize(input);
 
       try {
         const formData = new FormData();
@@ -565,4 +587,4 @@
     }
   </script>
 </body>
-</html
+</html>
