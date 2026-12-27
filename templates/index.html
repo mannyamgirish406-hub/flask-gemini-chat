@@ -397,12 +397,33 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "maxai_chats_v1";
+    const STORAGE_KEY = "maxai_chats_v2";
+    let lastNewChatAt = 0;
+
+    if (location.hash === "#reset") {
+      localStorage.removeItem(STORAGE_KEY);
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+
     let chats = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
     let activeChatId = null;
     let selectedFile = null;
 
+    function normalizeChats() {
+      let keptEmpty = false;
+      chats = chats
+        .filter(c => c && Array.isArray(c.messages))
+        .filter(c => {
+          if (c.messages.length > 0) return true;
+          if (keptEmpty) return false;
+          keptEmpty = true;
+          return true;
+        })
+        .slice(0, 30);
+    }
+
     function saveChats() {
+      normalizeChats();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
     }
 
@@ -410,31 +431,22 @@
       document.getElementById("chatTitle").textContent = "MaxAI";
     }
 
-    function dedupeEmptyChats() {
-      let seenEmpty = false;
-      chats = chats.filter(chat => {
-        const isEmptyNewChat = chat.messages.length === 0 && chat.title === "New chat";
-        if (!isEmptyNewChat) return true;
-        if (seenEmpty) return false;
-        seenEmpty = true;
-        return true;
-      });
-    }
-
     function createNewChat() {
-      dedupeEmptyChats();
-      const existingEmpty = chats.find(c => c.messages.length === 0);
-      if (existingEmpty) {
-        activeChatId = existingEmpty.id;
-        saveChats();
+      const now = Date.now();
+      if (now - lastNewChatAt < 400) return;
+      lastNewChatAt = now;
+
+      const empty = chats.find(c => c.messages.length === 0);
+      if (empty) {
+        activeChatId = empty.id;
         renderSidebar();
         renderChat();
         return;
       }
-      const id = "chat_" + Date.now();
-      const chat = { id, title: "New chat", messages: [] };
+
+      const chat = { id: "chat_" + now, title: "New chat", messages: [] };
       chats.unshift(chat);
-      activeChatId = id;
+      activeChatId = chat.id;
       saveChats();
       renderSidebar();
       renderChat();
@@ -613,7 +625,7 @@
       }
     }
 
-    dedupeEmptyChats();
+    normalizeChats();
     if (chats.length === 0) {
       createNewChat();
     } else {
