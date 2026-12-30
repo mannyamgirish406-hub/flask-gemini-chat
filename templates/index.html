@@ -2,7 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1012" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MaxAI" />
+  <link rel="manifest" href="/static/manifest.json" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
   <title>MaxAI</title>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
@@ -21,507 +27,187 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
       background: var(--bg);
       color: var(--text);
       font-family: Inter, system-ui, -apple-system, sans-serif;
-      height: 100dvh;
-      display: flex;
       overflow: hidden;
     }
+    body { display: flex; }
 
-    /* Slide-out Drawer */
+    /* Drawer */
     .overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.55);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-      z-index: 40;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.58);
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 40;
     }
     .overlay.open { opacity: 1; pointer-events: auto; }
-
     .drawer {
-      position: fixed;
-      top: 0; left: 0; bottom: 0;
-      width: 290px;
-      max-width: 84vw;
-      background: var(--drawer);
-      border-right: 1px solid var(--border);
-      padding: 16px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      transform: translateX(-100%);
-      transition: transform 0.24s ease;
-      z-index: 50;
+      position: fixed; top: 0; left: 0; bottom: 0;
+      width: 290px; max-width: 85vw;
+      background: var(--drawer); border-right: 1px solid var(--border);
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; gap: 8px;
+      transform: translateX(-100%); transition: transform 0.24s ease; z-index: 50;
     }
     .drawer.open { transform: translateX(0); }
-
-    .drawer-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 4px 6px 10px;
-    }
-    .drawer-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 20px;
-      font-weight: 700;
-    }
+    .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 8px; }
+    .drawer-brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; }
     .icon-btn {
-      width: 38px; height: 38px;
-      border-radius: 50%;
-      border: none;
-      background: transparent;
-      color: var(--text);
-      font-size: 19px;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
+      width: 38px; height: 38px; border-radius: 50%; border: none;
+      background: transparent; color: var(--text); font-size: 19px;
+      display: grid; place-items: center; cursor: pointer;
     }
     .icon-btn:hover { background: var(--panel-2); }
-
     .drawer-item {
-      width: 100%;
-      border: none;
-      background: transparent;
-      color: var(--text);
-      padding: 11px 12px;
-      border-radius: 12px;
-      font-size: 14.5px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      cursor: pointer;
-      text-align: left;
+      width: 100%; border: none; background: transparent; color: var(--text);
+      padding: 11px 12px; border-radius: 12px; font-size: 14.5px;
+      display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left;
     }
     .drawer-item:hover { background: var(--panel-2); }
-    .drawer-item.pill {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      font-weight: 500;
-    }
-
-    .search-box {
-      display: none;
-      padding: 0 4px 4px;
-    }
+    .drawer-item.pill { background: var(--panel); border: 1px solid var(--border); border-radius: 999px; }
+    .search-box { display: none; padding: 0 4px 4px; }
     .search-box.open { display: block; }
     .search-box input {
-      width: 100%;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 13.5px;
-      outline: none;
+      width: 100%; background: var(--panel); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 8px 12px; font-size: 13.5px; outline: none;
     }
-
-    .section-label {
-      font-size: 12px;
-      color: var(--muted);
-      padding: 10px 12px 4px;
-      font-weight: 500;
-    }
-
-    .recent-list {
-      flex: 1;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      padding-right: 2px;
-    }
+    .section-label { font-size: 12px; color: var(--muted); padding: 8px 12px 4px; font-weight: 500; }
+    .recent-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
     .recent-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 9px 10px 9px 12px;
-      border-radius: 10px;
-      cursor: pointer;
-      border: 1px solid transparent;
+      display: flex; align-items: center; gap: 6px; padding: 9px 10px 9px 12px;
+      border-radius: 10px; cursor: pointer; border: 1px solid transparent;
     }
     .recent-row:hover { background: var(--panel); }
-    .recent-row.active {
-      background: rgba(129, 140, 248, 0.14);
-      border-color: rgba(129, 140, 248, 0.35);
-    }
-    .recent-title {
-      flex: 1;
-      font-size: 13.5px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      color: var(--text);
-    }
-    .pin-btn {
-      background: none;
-      border: none;
-      color: var(--muted);
-      cursor: pointer;
-      font-size: 14px;
-      padding: 2px 4px;
-      opacity: 0.65;
-    }
-    .pin-btn.pinned { color: var(--accent); opacity: 1; }
-
-    .drawer-footer {
-      border-top: 1px solid var(--border);
-      padding-top: 12px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .recent-row.active { background: rgba(129,140,248,0.14); border-color: rgba(129,140,248,0.35); }
+    .recent-title { flex: 1; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pin-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px; }
+    .pin-btn.pinned { color: var(--accent); }
+    .drawer-footer { border-top: 1px solid var(--border); padding-top: 12px; display: flex; align-items: center; gap: 10px; }
     .profile-dot {
-      width: 34px; height: 34px;
-      border-radius: 50%;
-      background: var(--grad);
-      color: #0b0d10;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      font-size: 13px;
+      width: 34px; height: 34px; border-radius: 50%; background: var(--grad);
+      color: #0b0d10; font-weight: 800; display: grid; place-items: center; font-size: 13px; flex-shrink: 0;
     }
-    .profile-name {
-      flex: 1;
-      font-size: 13.5px;
-      font-weight: 500;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .upgrade-pill {
-      font-size: 11.5px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      background: rgba(56, 189, 248, 0.14);
-      color: #bae6fd;
-      font-weight: 600;
+    .profile-name { flex: 1; font-size: 13.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .install-pill {
+      font-size: 11.5px; padding: 6px 11px; border-radius: 999px;
+      border: 1px solid rgba(56,189,248,0.4); background: rgba(56,189,248,0.16);
+      color: #bae6fd; font-weight: 600; cursor: pointer;
     }
 
-    /* Main Layout */
+    /* Main */
     .main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      min-width: 0;
+      flex: 1; width: 100%; height: 100dvh; display: flex; flex-direction: column;
+      position: relative; min-width: 0;
       background:
-        radial-gradient(ellipse 90% 38% at 50% 100%, rgba(56, 189, 248, 0.16), rgba(129, 140, 248, 0.08) 45%, transparent 78%),
+        radial-gradient(ellipse 95% 40% at 50% 100%, rgba(56,189,248,0.18), rgba(129,140,248,0.09) 48%, transparent 80%),
         var(--bg);
     }
-
     .topbar {
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .topbar-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .topbar-left { display: flex; align-items: center; gap: 6px; }
     .model-select-wrap { position: relative; }
     .model-btn {
-      border: none;
-      background: transparent;
-      color: var(--text);
-      font-size: 17px;
-      font-weight: 600;
-      padding: 6px 10px;
-      border-radius: 10px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      border: none; background: transparent; color: var(--text); font-size: 17px; font-weight: 600;
+      padding: 6px 10px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; gap: 6px;
     }
-    .model-btn:hover { background: var(--panel); }
     .model-menu {
-      display: none;
-      position: absolute;
-      top: 42px; left: 0;
-      min-width: 210px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 6px;
-      z-index: 30;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+      display: none; position: absolute; top: 42px; left: 0; min-width: 225px;
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 6px; z-index: 30;
     }
     .model-menu.open { display: block; }
     .model-opt {
-      width: 100%;
-      border: none;
-      background: transparent;
-      color: var(--text);
-      padding: 9px 12px;
-      border-radius: 9px;
-      text-align: left;
-      cursor: pointer;
-      font-size: 13.5px;
+      width: 100%; border: none; background: transparent; color: var(--text);
+      padding: 9px 12px; border-radius: 9px; text-align: left; cursor: pointer; font-size: 13.5px;
     }
     .model-opt:hover { background: #313747; }
     .model-opt span { display: block; font-size: 11.5px; color: var(--muted); }
-
-    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .topbar-right { display: flex; align-items: center; gap: 6px; }
 
     /* Stream */
     .stream {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px 16px 150px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 14px 14px 140px; display: flex; flex-direction: column; align-items: center;
     }
-    .stream-inner {
-      width: 100%;
-      max-width: 780px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      min-height: 100%;
-    }
-
-    .hero {
-      margin: auto 0;
-      text-align: center;
-      padding: 40px 12px 80px;
-    }
+    .stream-inner { width: 100%; max-width: 780px; display: flex; flex-direction: column; gap: 18px; min-height: 100%; }
+    .hero { margin: auto 0; text-align: center; padding: 36px 12px 72px; }
     .hero-m {
-      width: 56px; height: 56px;
-      border-radius: 16px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      display: grid;
-      place-items: center;
-      margin: 0 auto 18px;
-      box-shadow: 0 10px 30px rgba(129, 140, 248, 0.2);
+      width: 60px; height: 60px; border-radius: 18px; background: var(--panel);
+      border: 1px solid var(--border); display: grid; place-items: center; margin: 0 auto 18px;
+      box-shadow: 0 12px 32px rgba(129,140,248,0.22);
     }
-    .hero h1 {
-      font-size: clamp(26px, 5vw, 38px);
-      font-weight: 500;
-      line-height: 1.25;
-      color: var(--text);
-    }
-    .hero p {
-      color: var(--muted);
-      font-size: 15px;
-      margin-top: 10px;
-    }
+    .hero h1 { font-size: clamp(28px, 6vw, 40px); font-weight: 500; line-height: 1.22; }
+    .hero p { color: var(--muted); font-size: 15px; margin-top: 10px; }
 
-    .msg { display: flex; gap: 12px; align-items: flex-start; }
+    .msg { display: flex; gap: 11px; align-items: flex-start; }
     .msg.user { justify-content: flex-end; }
     .msg.user .bubble {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      padding: 11px 16px;
-      border-radius: 18px;
-      max-width: 82%;
-      white-space: pre-wrap;
-      line-height: 1.55;
-      font-size: 15px;
+      background: var(--panel-2); border: 1px solid var(--border);
+      padding: 11px 16px; border-radius: 18px; max-width: 84%; white-space: pre-wrap; line-height: 1.55;
     }
     .m-avatar {
-      width: 30px; height: 30px;
-      border-radius: 9px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      margin-top: 2px;
+      width: 30px; height: 30px; border-radius: 9px; background: var(--panel);
+      border: 1px solid var(--border); display: grid; place-items: center; flex-shrink: 0; margin-top: 2px;
     }
-
-    /* MaxAI Markdown Styling */
-    .msg.ai .bubble {
-      flex: 1;
-      min-width: 0;
-      color: var(--text);
-      font-size: 15px;
-      line-height: 1.7;
-      overflow-x: auto;
-    }
-    .msg.ai .bubble h1,
-    .msg.ai .bubble h2,
-    .msg.ai .bubble h3 {
-      margin: 16px 0 8px;
-      font-weight: 600;
-      background: var(--grad);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    .msg.ai .bubble { flex: 1; min-width: 0; font-size: 15px; line-height: 1.7; overflow-x: auto; }
+    .msg.ai .bubble h1, .msg.ai .bubble h2, .msg.ai .bubble h3 {
+      margin: 16px 0 8px; font-weight: 600; background: var(--grad);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
     .msg.ai .bubble p { margin: 0 0 11px; }
     .msg.ai .bubble ul, .msg.ai .bubble ol { margin: 6px 0 12px 20px; }
-    .msg.ai .bubble li { margin-bottom: 5px; }
-    .msg.ai .bubble li::marker { color: #818cf8; }
-    .msg.ai .bubble :not(pre) > code {
-      background: rgba(129, 140, 248, 0.14);
-      border: 1px solid rgba(129, 140, 248, 0.28);
-      color: #c7d2fe;
-      padding: 2px 6px;
-      border-radius: 6px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.9em;
-    }
-    .msg.ai .bubble pre {
-      margin: 12px 0;
-      padding: 14px;
-      background: #0b0d12;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow-x: auto;
-    }
-    .msg.ai .bubble table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 12px 0;
-      font-size: 14px;
-      background: #14171f;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-    }
-    .msg.ai .bubble th {
-      background: #1d2230;
-      color: #c7d2fe;
-      text-align: left;
-      padding: 9px 12px;
-      border-bottom: 1px solid #2f3648;
-    }
+    .msg.ai .bubble pre { margin: 12px 0; padding: 14px; background: #0b0d12; border: 1px solid var(--border); border-radius: 14px; overflow-x: auto; }
+    .msg.ai .bubble table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; background: #14171f; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .msg.ai .bubble th { background: #1d2230; color: #c7d2fe; text-align: left; padding: 9px 12px; border-bottom: 1px solid #2f3648; }
     .msg.ai .bubble td { padding: 9px 12px; border-bottom: 1px solid #232836; }
-    .msg.ai .bubble tr:last-child td { border-bottom: none; }
 
-    /* Thinking M */
-    .m-thinking {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--muted);
-      font-size: 14px;
-    }
-    .m-glyph {
-      font-weight: 800;
-      font-size: 20px;
-      background: var(--grad);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: maxPulse 1.1s ease-in-out infinite;
-    }
-    @keyframes maxPulse {
-      0%, 100% { transform: scale(0.92); opacity: 0.7; }
-      50% { transform: scale(1.18); opacity: 1; }
-    }
+    .m-thinking { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
+    .m-glyph { font-weight: 800; font-size: 20px; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: maxPulse 1.1s ease-in-out infinite; }
+    @keyframes maxPulse { 0%,100% { transform: scale(0.92); opacity: 0.7; } 50% { transform: scale(1.18); opacity: 1; } }
 
-    /* Floating Bottom Pill Composer */
+    /* Composer */
     .composer-wrap {
-      position: absolute;
-      left: 0; right: 0; bottom: 0;
-      padding: 10px 14px 18px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
+      position: absolute; left: 0; right: 0; bottom: 0;
+      padding: 8px 12px calc(14px + env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
     }
     .chip {
-      display: none;
-      align-items: center;
-      gap: 8px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
+      display: none; align-items: center; gap: 8px; background: var(--panel-2);
+      border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 12px;
     }
     .chip button { background: none; border: none; color: #f87171; font-weight: 700; cursor: pointer; }
-
     .composer {
-      width: 100%;
-      max-width: 780px;
-      background: rgba(24, 26, 33, 0.94);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 32px;
-      padding: 8px 10px;
-      display: flex;
-      align-items: flex-end;
-      gap: 6px;
-      position: relative;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      width: 100%; max-width: 780px; background: rgba(24,26,33,0.95); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 32px; padding: 7px 10px;
+      display: flex; align-items: flex-end; gap: 6px; position: relative;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.35);
     }
     .pill-btn {
-      width: 38px; height: 38px;
-      border-radius: 50%;
-      border: none;
-      background: transparent;
-      color: var(--text);
-      font-size: 19px;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      flex-shrink: 0;
+      width: 38px; height: 38px; border-radius: 50%; border: none;
+      background: transparent; color: var(--text); font-size: 19px; display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
     }
     .pill-btn:hover { background: var(--panel-2); }
-    .pill-btn.listening { color: #f472b6; background: rgba(244, 114, 182, 0.14); }
+    .pill-btn.listening { color: #f472b6; background: rgba(244,114,182,0.14); }
     .send-btn {
-      width: 40px; height: 40px;
-      border-radius: 50%;
-      border: none;
-      background: var(--grad);
-      color: #0b0d10;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      flex-shrink: 0;
+      width: 40px; height: 40px; border-radius: 50%; border: none;
+      background: var(--grad); color: #0b0d10; font-weight: 800; display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
     }
-
     .menu {
-      display: none;
-      position: absolute;
-      bottom: 62px; left: 10px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 6px;
-      flex-direction: column;
-      gap: 4px;
-      z-index: 30;
+      display: none; position: absolute; bottom: 62px; left: 10px;
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 6px; flex-direction: column; gap: 4px; z-index: 30;
     }
     .menu.open { display: flex; }
-    .menu button {
-      background: none; border: none; color: var(--text);
-      padding: 9px 14px; text-align: left; border-radius: 9px; cursor: pointer; font-size: 13.5px;
-    }
+    .menu button { background: none; border: none; color: var(--text); padding: 10px 14px; text-align: left; border-radius: 9px; cursor: pointer; font-size: 13.5px; }
     .menu button:hover { background: #313747; }
-
-    textarea {
-      flex: 1;
-      background: none;
-      border: none;
-      color: var(--text);
-      resize: none;
-      max-height: 140px;
-      padding: 9px 4px;
-      font-size: 15.5px;
-      outline: none;
-      font-family: inherit;
-    }
+    textarea { flex: 1; background: none; border: none; color: var(--text); resize: none; max-height: 140px; padding: 9px 4px; font-size: 16px; outline: none; font-family: inherit; }
     textarea::placeholder { color: var(--muted); }
-
-    @media (min-width: 1024px) {
-      .composer-wrap { padding-bottom: 22px; }
-    }
   </style>
 </head>
 <body>
-  <!-- MaxAI M Brand Symbol -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <linearGradient id="maxaiGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -535,7 +221,6 @@
     </symbol>
   </svg>
 
-  <!-- Slide-out Drawer -->
   <div class="overlay" id="overlay" onclick="toggleDrawer(false)"></div>
   <aside class="drawer" id="drawer">
     <div class="drawer-head">
@@ -543,7 +228,7 @@
         <span class="m-avatar"><svg width="18" height="18"><use href="#maxai-m-symbol" /></svg></span>
         <span>MaxAI</span>
       </div>
-      <button class="icon-btn" type="button" onclick="toggleDrawer(false)" title="Close">&times;</button>
+      <button class="icon-btn" type="button" onclick="toggleDrawer(false)">&times;</button>
     </div>
 
     <button class="drawer-item pill" type="button" onclick="startNewChat(); toggleDrawer(false);">
@@ -556,8 +241,8 @@
       <input id="searchInput" type="text" placeholder="Search recent chats..." oninput="renderHistory()" />
     </div>
 
-    <button class="drawer-item" type="button" onclick="useQuickMode('Explain this step-by-step like a tutor for a CSE student: ')">
-      <span>&#127891;</span><span>Students</span>
+    <button class="drawer-item" type="button" onclick="openCamera(); toggleDrawer(false);">
+      <span>&#128247;</span><span>Camera</span>
     </button>
     <button class="drawer-item" type="button" onclick="pick('image/*'); toggleDrawer(false);">
       <span>&#128444;</span><span>Images</span>
@@ -570,9 +255,7 @@
     </button>
 
     <div class="section-label">Notebooks</div>
-    <button class="drawer-item" type="button" onclick="createNotebook()">
-      <span>+</span><span>New notebook</span>
-    </button>
+    <button class="drawer-item" type="button" onclick="createNotebook()"><span>+</span><span>New notebook</span></button>
     <div id="notebookList"></div>
 
     <div class="section-label">Recent</div>
@@ -581,28 +264,26 @@
     <div class="drawer-footer">
       <div class="profile-dot">MG</div>
       <div class="profile-name">Manyam Girish</div>
-      <span class="upgrade-pill">Pro</span>
+      <button class="install-pill" id="installBtn" type="button" onclick="installApp()">Install</button>
     </div>
   </aside>
 
-  <!-- Main Workspace -->
   <main class="main">
     <header class="topbar">
       <div class="topbar-left">
-        <button class="icon-btn" type="button" onclick="toggleDrawer(true)" title="Menu">&#9776;</button>
+        <button class="icon-btn" type="button" onclick="toggleDrawer(true)">&#9776;</button>
         <div class="model-select-wrap">
           <button class="model-btn" type="button" onclick="toggleModelMenu()">
             <span id="modelLabel">MaxAI Auto</span>
             <span style="font-size:12px;color:var(--muted)">&#9662;</span>
           </button>
           <div class="model-menu" id="modelMenu">
-            <button class="model-opt" type="button" onclick="setModel('MaxAI Auto')">MaxAI Auto<span>Best model for each task</span></button>
-            <button class="model-opt" type="button" onclick="setModel('GPT-OSS 120B')">GPT-OSS 120B<span>Text, code &amp; reasoning</span></button>
-            <button class="model-opt" type="button" onclick="setModel('Qwen 3.8 Vision')">Qwen 3.8 Vision<span>Photos &amp; visual Q&amp;A</span></button>
+            <button class="model-opt" type="button" onclick="setModel('MaxAI Auto', '')">MaxAI Auto<span>Best model for each task</span></button>
+            <button class="model-opt" type="button" onclick="setModel('GPT-OSS 120B', 'openai/gpt-oss-120b')">GPT-OSS 120B<span>Text, code &amp; reasoning</span></button>
+            <button class="model-opt" type="button" onclick="setModel('Qwen 3.8 Vision', 'qwen/qwen3.8-27b')">Qwen 3.8 Vision<span>Photos, camera &amp; visual Q&amp;A</span></button>
           </div>
         </div>
       </div>
-
       <div class="topbar-right">
         <button class="icon-btn" type="button" onclick="startNewChat()" title="New chat">&#9998;</button>
         <div class="profile-dot" style="width:32px;height:32px;font-size:12px;">MG</div>
@@ -622,7 +303,8 @@
       <form class="composer" onsubmit="sendPrompt(event)">
         <button type="button" class="pill-btn" onclick="toggleMenu()" title="Attach">+</button>
         <div class="menu" id="menu">
-          <button type="button" onclick="pick('image/*')">Photo</button>
+          <button type="button" onclick="openCamera()">Camera (Take Photo)</button>
+          <button type="button" onclick="pick('image/*')">Photo Library</button>
           <button type="button" onclick="pick('.pdf,.txt,.csv,.md,.py,.js,.json')">File (PDF/Code/Text)</button>
           <button type="button" onclick="pick('video/*,audio/*')">Video / Audio</button>
         </div>
@@ -636,29 +318,42 @@
 
   <script>
     marked.setOptions({ gfm: true, breaks: true });
-
     const STORAGE_KEY = "maxai_chats_v2";
     const NB_KEY = "maxai_notebooks_v1";
 
-    let chats = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]")
-      .filter(c => Array.isArray(c.messages) && c.messages.length > 0);
+    let chats = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]").filter(c => Array.isArray(c.messages) && c.messages.length > 0);
     let notebooks = JSON.parse(localStorage.getItem(NB_KEY) || "[]");
     let activeId = createThreadId();
     let draftMode = true;
     let selectedFile = null;
+    let selectedModelId = "";
+    let deferredPrompt = null;
     let recognition = null;
     let isListening = false;
 
-    function createThreadId() {
-      return "chat_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById("installBtn").textContent = "Install";
+    });
+
+    async function installApp() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+      } else {
+        alert("On Android Chrome: tap ⋮ → Install app / Add to Home screen.\nOn iPhone Safari: tap Share → Add to Home Screen.");
+      }
     }
-    function saveChats() {
-      const nonEmpty = chats.filter(c => Array.isArray(c.messages) && c.messages.length > 0);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(nonEmpty.slice(0, 40)));
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
     }
-    function getActiveChat() {
-      return chats.find(c => c.id === activeId);
-    }
+
+    function createThreadId() { return "chat_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7); }
+    function saveChats() { localStorage.setItem(STORAGE_KEY, JSON.stringify(chats.filter(c => c.messages?.length).slice(0, 40))); }
+    function getActiveChat() { return chats.find(c => c.id === activeId); }
 
     function toggleDrawer(force) {
       const open = typeof force === "boolean" ? force : !document.getElementById("drawer").classList.contains("open");
@@ -670,10 +365,9 @@
       box.classList.toggle("open");
       if (box.classList.contains("open")) document.getElementById("searchInput").focus();
     }
-    function toggleModelMenu() {
-      document.getElementById("modelMenu").classList.toggle("open");
-    }
-    function setModel(label) {
+    function toggleModelMenu() { document.getElementById("modelMenu").classList.toggle("open"); }
+    function setModel(label, modelId) {
+      selectedModelId = modelId || "";
       document.getElementById("modelLabel").textContent = label;
       document.getElementById("modelMenu").classList.remove("open");
     }
@@ -690,80 +384,44 @@
       el.innerHTML = "";
       notebooks.forEach(nb => {
         const b = document.createElement("button");
-        b.className = "drawer-item";
-        b.type = "button";
+        b.className = "drawer-item"; b.type = "button";
         b.innerHTML = `<span>&#128211;</span><span></span>`;
         b.querySelectorAll("span")[1].textContent = nb;
-        b.onclick = () => {
-          useQuickMode(`Using notebook "${nb}": `);
-          toggleDrawer(false);
-        };
+        b.onclick = () => { startNewChat(); document.getElementById("prompt").value = `Using notebook "${nb}": `; toggleDrawer(false); };
         el.appendChild(b);
       });
     }
 
-    function useQuickMode(prefix) {
-      startNewChat();
-      const p = document.getElementById("prompt");
-      p.value = prefix;
-      p.focus();
-      toggleDrawer(false);
-    }
-
     function startNewChat() {
-      draftMode = true;
-      activeId = createThreadId();
-      clearFile();
+      draftMode = true; activeId = createThreadId(); clearFile();
       document.getElementById("prompt").value = "";
-      renderHistory();
-      renderMessages();
+      renderHistory(); renderMessages();
     }
-
     function togglePin(id, e) {
       e.stopPropagation();
       const c = chats.find(x => x.id === id);
       if (!c) return;
-      c.pinned = !c.pinned;
-      saveChats();
-      renderHistory();
+      c.pinned = !c.pinned; saveChats(); renderHistory();
     }
 
     function renderHistory() {
       const list = document.getElementById("historyList");
       const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
       list.innerHTML = "";
-
-      const visible = chats
+      chats
         .filter(c => Array.isArray(c.messages) && c.messages.length > 0)
         .filter(c => !q || (c.title || "").toLowerCase().includes(q))
-        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
-
-      visible.forEach(c => {
-        const row = document.createElement("div");
-        row.className = "recent-row" + (!draftMode && c.id === activeId ? " active" : "");
-        row.onclick = () => {
-          draftMode = false;
-          activeId = c.id;
-          renderHistory();
-          renderMessages();
-          toggleDrawer(false);
-        };
-
-        const title = document.createElement("div");
-        title.className = "recent-title";
-        title.textContent = c.title || "Chat";
-
-        const pin = document.createElement("button");
-        pin.className = "pin-btn" + (c.pinned ? " pinned" : "");
-        pin.type = "button";
-        pin.title = c.pinned ? "Unpin" : "Pin";
-        pin.textContent = c.pinned ? "📌" : "📍";
-        pin.onclick = (ev) => togglePin(c.id, ev);
-
-        row.appendChild(title);
-        row.appendChild(pin);
-        list.appendChild(row);
-      });
+        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0))
+        .forEach(c => {
+          const row = document.createElement("div");
+          row.className = "recent-row" + (!draftMode && c.id === activeId ? " active" : "");
+          row.onclick = () => { draftMode = false; activeId = c.id; renderHistory(); renderMessages(); toggleDrawer(false); };
+          const title = document.createElement("div"); title.className = "recent-title"; title.textContent = c.title || "Chat";
+          const pin = document.createElement("button"); pin.className = "pin-btn" + (c.pinned ? " pinned" : ""); pin.type = "button";
+          pin.textContent = c.pinned ? "📌" : "📍";
+          pin.onclick = (ev) => togglePin(c.id, ev);
+          row.appendChild(title); row.appendChild(pin); list.appendChild(row);
+        });
     }
 
     function renderMarkdownInto(el, text) {
@@ -775,42 +433,36 @@
       const chat = draftMode ? null : getActiveChat();
       const box = document.getElementById("messages");
       box.innerHTML = "";
-
       if (!chat || !chat.messages.length) {
-        box.innerHTML = `
-          <div class="hero">
-            <div class="hero-m"><svg width="30" height="30"><use href="#maxai-m-symbol" /></svg></div>
-            <h1>Hi Manyam, let's<br/>get into it</h1>
-            <p>Ask anything, or attach a photo, file, or video.</p>
-          </div>`;
+        box.innerHTML = `<div class="hero"><div class="hero-m"><svg width="32" height="32"><use href="#maxai-m-symbol" /></svg></div><h1>Hi Manyam, let's<br/>get into it</h1><p>Ask anything, use camera, or attach a file or video.</p></div>`;
         return;
       }
-
       chat.messages.forEach(m => {
         const row = document.createElement("div");
         if (m.role === "user") {
           row.className = "msg user";
-          const b = document.createElement("div");
-          b.className = "bubble";
-          b.textContent = m.content;
-          row.appendChild(b);
+          const b = document.createElement("div"); b.className = "bubble"; b.textContent = m.content; row.appendChild(b);
         } else {
           row.className = "msg ai";
-          row.innerHTML = `
-            <div class="m-avatar"><svg width="17" height="17"><use href="#maxai-m-symbol" /></svg></div>
-            <div class="bubble"></div>`;
+          row.innerHTML = `<div class="m-avatar"><svg width="17" height="17"><use href="#maxai-m-symbol" /></svg></div><div class="bubble"></div>`;
           renderMarkdownInto(row.querySelector(".bubble"), m.content);
         }
         box.appendChild(row);
       });
-
-      const stream = document.getElementById("stream");
-      stream.scrollTop = stream.scrollHeight;
+      document.getElementById("stream").scrollTop = document.getElementById("stream").scrollHeight;
     }
 
     function toggleMenu() { document.getElementById("menu").classList.toggle("open"); }
+    function openCamera() {
+      const fi = document.getElementById("fileInput");
+      fi.accept = "image/*";
+      fi.setAttribute("capture", "environment");
+      document.getElementById("menu").classList.remove("open");
+      fi.click();
+    }
     function pick(accept) {
       const fi = document.getElementById("fileInput");
+      fi.removeAttribute("capture");
       fi.accept = accept;
       document.getElementById("menu").classList.remove("open");
       fi.click();
@@ -825,36 +477,25 @@
     }
     function clearFile() {
       selectedFile = null;
-      document.getElementById("fileInput").value = "";
+      const fi = document.getElementById("fileInput");
+      fi.value = "";
+      fi.removeAttribute("capture");
       document.getElementById("chip").style.display = "none";
     }
-    function onKey(e) {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        sendPrompt(e);
-      }
-    }
+    function onKey(e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendPrompt(e); } }
 
     function toggleVoice() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        alert("Voice input is not supported in this browser.");
-        return;
-      }
+      if (!SpeechRec) return alert("Voice input is not supported in this browser.");
       const btn = document.getElementById("micBtn");
-      if (isListening && recognition) {
-        recognition.stop();
-        return;
-      }
+      if (isListening && recognition) return recognition.stop();
       recognition = new SpeechRec();
       recognition.lang = "en-IN";
-      recognition.interimResults = false;
       recognition.onstart = () => { isListening = true; btn.classList.add("listening"); };
       recognition.onend = () => { isListening = false; btn.classList.remove("listening"); };
       recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
         const p = document.getElementById("prompt");
-        p.value = (p.value ? p.value + " " : "") + transcript;
+        p.value = (p.value ? p.value + " " : "") + event.results[0][0].transcript;
         p.focus();
       };
       recognition.start();
@@ -878,56 +519,45 @@
       chat.messages.push({ role: "user", content: userLabel });
       saveChats();
 
-      promptEl.value = "";
-      clearFile();
-      renderHistory();
-      renderMessages();
+      promptEl.value = ""; clearFile(); renderHistory(); renderMessages();
 
       const box = document.getElementById("messages");
       const typingRow = document.createElement("div");
       typingRow.className = "msg ai";
-      typingRow.innerHTML = `
-        <div class="m-avatar"><svg width="17" height="17"><use href="#maxai-m-symbol" /></svg></div>
-        <div class="bubble"><div class="m-thinking"><span class="m-glyph">M</span><span>MaxAI is thinking...</span></div></div>`;
+      typingRow.innerHTML = `<div class="m-avatar"><svg width="17" height="17"><use href="#maxai-m-symbol" /></svg></div><div class="bubble"><div class="m-thinking"><span class="m-glyph">M</span><span>MaxAI is thinking...</span></div></div>`;
       box.appendChild(typingRow);
+      document.getElementById("stream").scrollTop = document.getElementById("stream").scrollHeight;
 
-      const stream = document.getElementById("stream");
-      stream.scrollTop = stream.scrollHeight;
-
-      const btn = document.getElementById("sendBtn");
-      btn.disabled = true;
-
+      const btn = document.getElementById("sendBtn"); btn.disabled = true;
       try {
         let res;
         if (fileToSend) {
           const fd = new FormData();
           fd.append("message", text);
           fd.append("file", fileToSend);
+          if (selectedModelId) fd.append("model", selectedModelId);
           res = await fetch("/chat", { method: "POST", body: fd });
         } else {
+          const payload = { message: text };
+          if (selectedModelId) payload.model = selectedModelId;
           res = await fetch("/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ message: text }),
+            body: JSON.stringify(payload),
           });
         }
         const data = await res.json();
-        const reply = data.reply || data.error || "No response.";
-        chat.messages.push({ role: "assistant", content: reply });
-        saveChats();
-        renderMessages();
+        chat.messages.push({ role: "assistant", content: data.reply || data.error || "No response." });
+        saveChats(); renderMessages();
       } catch {
         chat.messages.push({ role: "assistant", content: "Network error contacting MaxAI." });
-        saveChats();
-        renderMessages();
+        saveChats(); renderMessages();
       } finally {
         btn.disabled = false;
       }
     }
 
-    renderNotebooks();
-    renderHistory();
-    renderMessages();
+    renderNotebooks(); renderHistory(); renderMessages();
   </script>
 </body>
 </html>
