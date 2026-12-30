@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f1012" />
+  <meta name="theme-color" content="#0b1120" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="MaxAI" />
@@ -15,15 +15,17 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <style>
     :root {
-      --bg: #0f1012;
-      --drawer: #15171e;
-      --panel: #1b1e26;
-      --panel-2: #242834;
-      --border: #2f3545;
-      --text: #eef1f7;
-      --muted: #9aa3b5;
+      --bg: #0b1120;
+      --drawer: #0f172a;
+      --panel: #131e33;
+      --panel-2: #1a2942;
+      --border: #253b63;
+      --text: #e6f0ff;
+      --muted: #8aa4cc;
       --accent: #38bdf8;
-      --grad: linear-gradient(135deg, #38bdf8, #818cf8, #f472b6);
+      --blue-bright: #60a5fa;
+      --blue-deep: #2563eb;
+      --grad: linear-gradient(135deg, #38bdf8, #3b82f6, #1d4ed8);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -40,7 +42,7 @@
 
     /* Drawer */
     .overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.58);
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.65);
       opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 40;
     }
     .overlay.open { opacity: 1; pointer-events: auto; }
@@ -54,7 +56,7 @@
     }
     .drawer.open { transform: translateX(0); }
     .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 8px; }
-    .drawer-brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; }
+    .drawer-brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; color: #dbeafe; }
     .icon-btn {
       width: 38px; height: 38px; border-radius: 50%; border: none;
       background: transparent; color: var(--text); font-size: 19px;
@@ -81,19 +83,19 @@
       border-radius: 10px; cursor: pointer; border: 1px solid transparent;
     }
     .recent-row:hover { background: var(--panel); }
-    .recent-row.active { background: rgba(129,140,248,0.14); border-color: rgba(129,140,248,0.35); }
+    .recent-row.active { background: rgba(59,130,246,0.2); border-color: rgba(96,165,250,0.45); }
     .recent-title { flex: 1; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pin-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px; }
     .pin-btn.pinned { color: var(--accent); }
     .drawer-footer { border-top: 1px solid var(--border); padding-top: 12px; display: flex; align-items: center; gap: 10px; }
     .profile-dot {
       width: 34px; height: 34px; border-radius: 50%; background: var(--grad);
-      color: #0b0d10; font-weight: 800; display: grid; place-items: center; font-size: 13px; flex-shrink: 0;
+      color: #061024; font-weight: 800; display: grid; place-items: center; font-size: 13px; flex-shrink: 0;
     }
     .profile-name { flex: 1; font-size: 13.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .install-pill {
       font-size: 11.5px; padding: 6px 11px; border-radius: 999px;
-      border: 1px solid rgba(56,189,248,0.4); background: rgba(56,189,248,0.16);
+      border: 1px solid rgba(56,189,248,0.45); background: rgba(37,99,235,0.25);
       color: #bae6fd; font-weight: 600; cursor: pointer;
     }
 
@@ -102,7 +104,7 @@
       flex: 1; width: 100%; height: 100dvh; display: flex; flex-direction: column;
       position: relative; min-width: 0;
       background:
-        radial-gradient(ellipse 95% 40% at 50% 100%, rgba(56,189,248,0.18), rgba(129,140,248,0.09) 48%, transparent 80%),
+        radial-gradient(ellipse 95% 42% at 50% 100%, rgba(37,99,235,0.28), rgba(56,189,248,0.12) 48%, transparent 80%),
         var(--bg);
     }
     .topbar {
@@ -115,6 +117,7 @@
       border: none; background: transparent; color: var(--text); font-size: 17px; font-weight: 600;
       padding: 6px 10px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; gap: 6px;
     }
+    .model-btn:hover { background: var(--panel); }
     .model-menu {
       display: none; position: absolute; top: 42px; left: 0; min-width: 225px;
       background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 6px; z-index: 30;
@@ -124,7 +127,7 @@
       width: 100%; border: none; background: transparent; color: var(--text);
       padding: 9px 12px; border-radius: 9px; text-align: left; cursor: pointer; font-size: 13.5px;
     }
-    .model-opt:hover { background: #313747; }
+    .model-opt:hover { background: #233a61; }
     .model-opt span { display: block; font-size: 11.5px; color: var(--muted); }
     .topbar-right { display: flex; align-items: center; gap: 6px; }
 
@@ -136,11 +139,14 @@
     .stream-inner { width: 100%; max-width: 780px; display: flex; flex-direction: column; gap: 18px; min-height: 100%; }
     .hero { margin: auto 0; text-align: center; padding: 36px 12px 72px; }
     .hero-m {
-      width: 60px; height: 60px; border-radius: 18px; background: var(--panel);
-      border: 1px solid var(--border); display: grid; place-items: center; margin: 0 auto 18px;
-      box-shadow: 0 12px 32px rgba(129,140,248,0.22);
+      width: 64px; height: 64px; border-radius: 20px; background: var(--panel);
+      border: 1px solid rgba(56,189,248,0.45); display: grid; place-items: center; margin: 0 auto 18px;
+      box-shadow: 0 12px 34px rgba(37,99,235,0.35);
     }
-    .hero h1 { font-size: clamp(28px, 6vw, 40px); font-weight: 500; line-height: 1.22; }
+    .hero h1 {
+      font-size: clamp(28px, 6vw, 40px); font-weight: 500; line-height: 1.22;
+      background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
     .hero p { color: var(--muted); font-size: 15px; margin-top: 10px; }
 
     .msg { display: flex; gap: 11px; align-items: flex-start; }
@@ -160,14 +166,50 @@
     }
     .msg.ai .bubble p { margin: 0 0 11px; }
     .msg.ai .bubble ul, .msg.ai .bubble ol { margin: 6px 0 12px 20px; }
-    .msg.ai .bubble pre { margin: 12px 0; padding: 14px; background: #0b0d12; border: 1px solid var(--border); border-radius: 14px; overflow-x: auto; }
-    .msg.ai .bubble table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; background: #14171f; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-    .msg.ai .bubble th { background: #1d2230; color: #c7d2fe; text-align: left; padding: 9px 12px; border-bottom: 1px solid #2f3648; }
-    .msg.ai .bubble td { padding: 9px 12px; border-bottom: 1px solid #232836; }
+    .msg.ai .bubble li::marker { color: var(--accent); }
+    .msg.ai .bubble :not(pre) > code {
+      background: rgba(59,130,246,0.18); border: 1px solid rgba(56,189,248,0.35);
+      color: #bae6fd; padding: 2px 6px; border-radius: 6px; font-size: 0.9em;
+    }
+    .msg.ai .bubble pre { margin: 12px 0; padding: 14px; background: #070c18; border: 1px solid var(--border); border-radius: 14px; overflow-x: auto; }
+    .msg.ai .bubble table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; background: #0f192d; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .msg.ai .bubble th { background: #162847; color: #bae6fd; text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); }
+    .msg.ai .bubble td { padding: 9px 12px; border-bottom: 1px solid #1b2f52; }
 
-    .m-thinking { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
-    .m-glyph { font-weight: 800; font-size: 20px; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: maxPulse 1.1s ease-in-out infinite; }
-    @keyframes maxPulse { 0%,100% { transform: scale(0.92); opacity: 0.7; } 50% { transform: scale(1.18); opacity: 1; } }
+    /* Thinking Style M (Blue Halo + Pulse) */
+    .m-thinking {
+      display: inline-flex; align-items: center; gap: 12px;
+      color: #93c5fd; font-size: 14px; padding: 4px 0;
+    }
+    .m-think-ring {
+      position: relative; width: 32px; height: 32px; border-radius: 10px;
+      display: grid; place-items: center;
+      background: rgba(37, 99, 235, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      overflow: hidden;
+    }
+    .m-think-ring::before {
+      content: "";
+      position: absolute; inset: -6px;
+      background: conic-gradient(from 0deg, transparent, #38bdf8, #2563eb, transparent);
+      animation: mSpin 1.3s linear infinite;
+      opacity: 0.85;
+    }
+    .m-think-ring::after {
+      content: "";
+      position: absolute; inset: 2px;
+      border-radius: 8px;
+      background: #0d1629;
+    }
+    .m-think-ring svg {
+      position: relative; z-index: 1;
+      animation: mBreathe 1.2s ease-in-out infinite;
+    }
+    @keyframes mSpin { to { transform: rotate(360deg); } }
+    @keyframes mBreathe {
+      0%, 100% { transform: scale(0.9); filter: drop-shadow(0 0 2px rgba(56,189,248,0.4)); }
+      50% { transform: scale(1.12); filter: drop-shadow(0 0 9px rgba(56,189,248,0.95)); }
+    }
 
     /* Composer */
     .composer-wrap {
@@ -179,22 +221,22 @@
       display: none; align-items: center; gap: 8px; background: var(--panel-2);
       border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 12px;
     }
-    .chip button { background: none; border: none; color: #f87171; font-weight: 700; cursor: pointer; }
+    .chip button { background: none; border: none; color: #93c5fd; font-weight: 700; cursor: pointer; }
     .composer {
-      width: 100%; max-width: 780px; background: rgba(24,26,33,0.95); backdrop-filter: blur(14px);
+      width: 100%; max-width: 780px; background: rgba(15, 23, 42, 0.94); backdrop-filter: blur(14px);
       border: 1px solid var(--border); border-radius: 32px; padding: 7px 10px;
       display: flex; align-items: flex-end; gap: 6px; position: relative;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.55);
     }
     .pill-btn {
       width: 38px; height: 38px; border-radius: 50%; border: none;
       background: transparent; color: var(--text); font-size: 19px; display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
     }
     .pill-btn:hover { background: var(--panel-2); }
-    .pill-btn.listening { color: #f472b6; background: rgba(244,114,182,0.14); }
+    .pill-btn.listening { color: #38bdf8; background: rgba(56,189,248,0.18); }
     .send-btn {
       width: 40px; height: 40px; border-radius: 50%; border: none;
-      background: var(--grad); color: #0b0d10; font-weight: 800; display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+      background: var(--grad); color: #061024; font-weight: 800; display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
     }
     .menu {
       display: none; position: absolute; bottom: 62px; left: 10px;
@@ -202,7 +244,7 @@
     }
     .menu.open { display: flex; }
     .menu button { background: none; border: none; color: var(--text); padding: 10px 14px; text-align: left; border-radius: 9px; cursor: pointer; font-size: 13.5px; }
-    .menu button:hover { background: #313747; }
+    .menu button:hover { background: #233a61; }
     textarea { flex: 1; background: none; border: none; color: var(--text); resize: none; max-height: 140px; padding: 9px 4px; font-size: 16px; outline: none; font-family: inherit; }
     textarea::placeholder { color: var(--muted); }
   </style>
@@ -211,9 +253,9 @@
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <linearGradient id="maxaiGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#38bdf8" />
-        <stop offset="50%" stop-color="#818cf8" />
-        <stop offset="100%" stop-color="#f472b6" />
+        <stop offset="0%" stop-color="#7dd3fc" />
+        <stop offset="55%" stop-color="#3b82f6" />
+        <stop offset="100%" stop-color="#1d4ed8" />
       </linearGradient>
     </defs>
     <symbol id="maxai-m-symbol" viewBox="0 0 32 32">
@@ -434,7 +476,7 @@
       const box = document.getElementById("messages");
       box.innerHTML = "";
       if (!chat || !chat.messages.length) {
-        box.innerHTML = `<div class="hero"><div class="hero-m"><svg width="32" height="32"><use href="#maxai-m-symbol" /></svg></div><h1>Hi Manyam, let's<br/>get into it</h1><p>Ask anything, use camera, or attach a file or video.</p></div>`;
+        box.innerHTML = `<div class="hero"><div class="hero-m"><svg width="34" height="34"><use href="#maxai-m-symbol" /></svg></div><h1>Hi Manyam, let's<br/>get into it</h1><p>Ask anything, use camera, or attach a file or video.</p></div>`;
         return;
       }
       chat.messages.forEach(m => {
@@ -524,7 +566,11 @@
       const box = document.getElementById("messages");
       const typingRow = document.createElement("div");
       typingRow.className = "msg ai";
-      typingRow.innerHTML = `<div class="m-avatar"><svg width="17" height="17"><use href="#maxai-m-symbol" /></svg></div><div class="bubble"><div class="m-thinking"><span class="m-glyph">M</span><span>MaxAI is thinking...</span></div></div>`;
+      typingRow.innerHTML = `
+        <div class="m-think-ring" aria-hidden="true">
+          <svg width="18" height="18"><use href="#maxai-m-symbol" /></svg>
+        </div>
+        <div class="bubble"><div class="m-thinking"><span>MaxAI is thinking...</span></div></div>`;
       box.appendChild(typingRow);
       document.getElementById("stream").scrollTop = document.getElementById("stream").scrollHeight;
 
