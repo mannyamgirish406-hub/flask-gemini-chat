@@ -3,7 +3,7 @@
 A multimodal AI chat web application and installable Progressive Web App (PWA) built with **Python**, **Flask**, and **Groq APIs**, featuring a custom **M** brand mark, animated thinking indicator, and full-screen mobile layout.
 
 - **Live Demo:** https://github.com/mannyamgirish406-hub/MaxAI
-- **Repository:** https://MaxAI-hle5.onrender.com
+- **Repository:** https://maxai-xk64.onrender.com
 
 ## Features
 - **Conversational AI:** Text, reasoning, and syntax-highlighted Markdown responses (tables, lists, code blocks).
